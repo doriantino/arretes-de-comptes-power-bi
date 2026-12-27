@@ -41,6 +41,10 @@ Pour actualiser le modèle, placez les tables dans un dossier `Donnees\Tables\`,
 
 Le dictionnaire de données Amplitude de l'éditeur n'est pas diffusé.
 
+## Contexte
+
+Ce projet prolonge mon intervention technique dans la formation « Analyse des données dans l'environnement Amplitude Bank – ex Delta Bank », organisée par GFL Consulting Partners à Douala du 25 au 27 novembre 2026. J'y ai animé la partie technique : l'organisation des données et des paramètres d'Amplitude, les scripts et requêtes d'extraction, et la détection d'anomalies par l'analyse des données. Ce tableau de bord applique cette démarche à un cas complet, des tables Amplitude jusqu'aux contrôles chiffrés.
+
 ## Contact
 
 dikoume383@gmail.com
