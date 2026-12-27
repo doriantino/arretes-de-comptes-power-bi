@@ -1,5 +1,7 @@
 # Arrêtés de comptes – tableau de bord Power BI
 
+Dépôt : https://github.com/doriantino/arretes-de-comptes-power-bi
+
 Tableau de bord d'audit des arrêtés de comptes (agios, intérêts, commissions, TVA) d'une banque fictive, la **Banque du Littoral** (Cameroun, 15 agences), construit sur la structure des tables du core banking Amplitude.
 
 Le rapport raconte une histoire en six actes, plus un sommaire, un épilogue et une annexe (21 pages). Il couvre les 122 contrôles du kit de contrôles :
