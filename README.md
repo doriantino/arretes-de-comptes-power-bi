@@ -15,6 +15,8 @@ Le rapport raconte une histoire en six actes, plus un sommaire, un épilogue et 
 
 Exercice étudié : 2026 (janvier à novembre), comparé à la même période de 2025. Montants en FCFA, en euros en option.
 
+![Sommaire du tableau de bord : chiffres clés, six actes et pages d'entrée par métier](images/sommaire.png)
+
 ## Contenu du dépôt
 
 | Élément | Description |
