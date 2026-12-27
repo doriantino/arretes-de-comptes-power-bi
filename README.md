@@ -23,7 +23,7 @@ Exercice étudié : 2026 (janvier à novembre), comparé à la même période de
 | `Arretes_de_comptes_PBIP.Report/` | Pages et visuels du rapport (PBIR) |
 | `Arretes_de_comptes_PBIP.SemanticModel/` | Modèle sémantique (TMDL) : tables, relations, mesures DAX |
 | `Arretes_de_comptes_PBIP.pdf` | Export PDF du rapport (exercice 2026) |
-| `Histoire du dashboard – Arrêtés de comptes v2.docx` | Le récit du tableau de bord, page par page |
+| `Histoire du dashboard – Arrêtés de comptes.docx` | Le récit du tableau de bord, page par page |
 | `Kit de contrôles – Arrêtés de comptes.xlsx` | Les 122 contrôles couverts |
 
 ## Données
