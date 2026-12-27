@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "6524bd54701b703dae00",
+  "position": {
+    "x": 20,
+    "y": 245,
+    "z": 150,
+    "height": 30,
+    "width": 1240,
+    "tabOrder": 150
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "ACTE 1 · LA BASE DES COMPTES",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "   Chaque compte a-t-il un client, un seul enregistrement, un solde juste et dans le bon sens ?",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

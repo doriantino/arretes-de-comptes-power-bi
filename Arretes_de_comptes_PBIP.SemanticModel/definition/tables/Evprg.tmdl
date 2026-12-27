@@ -1,0 +1,48 @@
+table Evprg
+	lineageTag: 918ab346-c521-49f5-ad56-2c749074e1f8
+
+	column nprg
+		dataType: string
+		lineageTag: e5c6bc86-6061-4c87-9257-76d4d3f819d5
+		summarizeBy: none
+		sourceColumn: nprg
+
+		annotation SummarizationSetBy = Automatic
+
+	column lang
+		dataType: string
+		lineageTag: e74cf72e-6aad-44eb-bb63-9b1e57ade377
+		summarizeBy: none
+		sourceColumn: lang
+
+		annotation SummarizationSetBy = Automatic
+
+	column lprg
+		dataType: string
+		lineageTag: 749ba2f8-4b9d-49f0-9f04-63669a0d50b8
+		summarizeBy: none
+		sourceColumn: lprg
+
+		annotation SummarizationSetBy = Automatic
+
+	column mprg
+		dataType: string
+		lineageTag: 607f20e1-433e-4a51-8488-28c9171a02a4
+		summarizeBy: none
+		sourceColumn: mprg
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Evprg = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Evprg"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

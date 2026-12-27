@@ -1,0 +1,51 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "c8f0899f17f7bcc436f3",
+  "position": {
+    "x": 12,
+    "y": 298,
+    "z": 11,
+    "height": 58,
+    "width": 396,
+    "tabOrder": 11
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Le plafond de première tranche de la grille doit rester sous le montant autorisé ; sinon la tranche de dépassement ne s'applique jamais et le client paie le taux le plus bas.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "3850769183538f071d82",
+  "position": {
+    "x": 0,
+    "y": 0,
+    "z": 1,
+    "height": 104,
+    "width": 900,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "ÉPILOGUE · QUE FAIRE LUNDI MATIN ?",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#FFB600",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Cinq priorités, classées par risque et par facilité",
+                    "textStyle": {
+                      "fontSize": "20pt",
+                      "color": "#FFFFFF",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Une histoire d'audit se termine par des actions. Chaque priorité est chiffrée avec les données affichées, confiée à des responsables et reliée à la page qui la justifie.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#D9D9D9"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,78 @@
+table Bkgeslim
+	lineageTag: cbe8b174-6f5e-49cf-b679-e583d9e091e2
+
+	column age
+		dataType: string
+		lineageTag: 665ece21-ac58-4421-986b-d8502d86e956
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column ges
+		dataType: string
+		lineageTag: 2eb98547-b6ad-4450-ac6c-d479a6a9e4e3
+		summarizeBy: none
+		sourceColumn: ges
+
+		annotation SummarizationSetBy = Automatic
+
+	column typcli
+		dataType: string
+		lineageTag: 0000487f-8cc6-4c1a-816a-cdd897967b78
+		summarizeBy: none
+		sourceColumn: typcli
+
+		annotation SummarizationSetBy = Automatic
+
+	column pro
+		dataType: string
+		lineageTag: 405eaffd-604b-465c-8949-e755f4c1ad10
+		summarizeBy: none
+		sourceColumn: pro
+
+		annotation SummarizationSetBy = Automatic
+
+	column pdepaut
+		dataType: double
+		lineageTag: 4fc73a54-bcd6-4081-9645-7db1082526a4
+		summarizeBy: none
+		sourceColumn: pdepaut
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mntmaxli
+		dataType: double
+		lineageTag: 5abcb5d7-ed6b-40d2-b001-dc9ed345bea4
+		summarizeBy: none
+		sourceColumn: mntmaxli
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mntmaxau
+		dataType: double
+		lineageTag: 3051e25d-ceb4-4865-bb30-5a1813b20b97
+		summarizeBy: sum
+		sourceColumn: mntmaxau
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Bkgeslim = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkgeslim"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,245 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "6a86ebd58fbd85724e68",
+  "position": {
+    "x": 648,
+    "y": 1141,
+    "z": 303,
+    "height": 470,
+    "width": 612,
+    "tabOrder": 303
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Points d'attention · toutes agences, janvier – novembre 2026",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#1B2533",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "426 dérogations sont en place (381 un an plus tôt) : 145 posées sur un compte, 281 sur un client, face à 14 conditions générales.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "526 comptes ouverts sur 32 847 (1,6 %) échappent ainsi à la grille générale ; la part atteint 2,8 % à Ngaoundéré et 2,6 % à Kribi.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Coût estimé de janvier à novembre 2026 : 5,94 M FCFA d'intérêts non facturés (7,43 M FCFA un an plus tôt), dont 2,68 M FCFA à Yaoundé Centre et 1,65 M FCFA à Ngaoundéré.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Un auteur ressort : AKW.GS3, à Douala Akwa, a créé 20 dérogations, contre 4,5 en moyenne pour les 94 utilisateurs qui en ont accordé.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "À retenir : une dérogation est une décision, pas un oubli. Elle doit avoir un auteur, une limite, une date de fin et une revue.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E4E7EC'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,95 @@
+/// Source externe à Amplitude : fichier du personnel (RH) : matricule, fonction, agence, dates d'entrée et de départ. Table hors dictionnaire Amplitude, fournie à côté des extractions.
+table ext_rh
+	lineageTag: 2198127f-8b42-4e6a-8fbb-2ed87b378132
+
+	column matricule
+		dataType: string
+		lineageTag: 1dd63706-5270-47c7-9f48-c6ec82527579
+		summarizeBy: none
+		sourceColumn: matricule
+
+		annotation SummarizationSetBy = Automatic
+
+	column nom
+		dataType: string
+		lineageTag: 76caf111-064c-4336-a0c5-2265c1f3ad09
+		summarizeBy: none
+		sourceColumn: nom
+
+		annotation SummarizationSetBy = Automatic
+
+	column cuti
+		dataType: string
+		lineageTag: a18a98b2-81ec-4464-857f-6e67a6518c8e
+		summarizeBy: none
+		sourceColumn: cuti
+
+		annotation SummarizationSetBy = Automatic
+
+	column fonction_rh
+		dataType: string
+		lineageTag: 16a6f1b5-4572-4609-aae9-7a08b50c5cf4
+		summarizeBy: none
+		sourceColumn: fonction_rh
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: string
+		lineageTag: 7b9f5444-0364-44c5-94ff-f22d771feceb
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column cli
+		dataType: string
+		lineageTag: 11d968da-aca8-4361-981d-8f886280cd2f
+		summarizeBy: none
+		sourceColumn: cli
+
+		annotation SummarizationSetBy = Automatic
+
+	column cli_foyer
+		dataType: string
+		lineageTag: c40f38b8-17c5-402c-9a1e-d041c1bc1e3d
+		summarizeBy: none
+		sourceColumn: cli_foyer
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_entree
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 87e43516-f2b7-4780-8437-505a15967bb1
+		summarizeBy: none
+		sourceColumn: date_entree
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column date_depart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7fbc4820-af46-4f73-8af2-98528eb0b313
+		summarizeBy: none
+		sourceColumn: date_depart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition ext_rh = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("ext_rh"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

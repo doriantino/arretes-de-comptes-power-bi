@@ -1,0 +1,37 @@
+# Arrêtés de comptes – tableau de bord Power BI
+
+Tableau de bord d'audit des arrêtés de comptes (agios, intérêts, commissions, TVA) d'une banque fictive, la **Banque du Littoral** (Cameroun, 15 agences), construit sur la structure des tables du core banking Amplitude.
+
+Le rapport raconte une histoire en six actes, plus un sommaire, un épilogue et une annexe (21 pages). Il couvre les 122 contrôles du kit de contrôles :
+
+1. **Découverts** : autorisations, dépassements, débits qui durent
+2. **Dates de valeur** : jours de valeur, écritures rétroactives, échelle d'intérêts
+3. **Agios facturés** : taux, commissions, TVA, retenue, taux d'usure
+4. **Faveurs** : dérogations, revue, profils et fusions
+5. **Comptabilisation** : du ticket d'arrêté à l'écriture, balance, créances en souffrance
+6. **Habilitations** : séparation des tâches, comptes génériques, forçages
+
+Exercice étudié : 2026 (janvier à novembre), comparé à la même période de 2025. Montants en FCFA, en euros en option.
+
+## Contenu du dépôt
+
+| Élément | Description |
+|---|---|
+| `Arretes_de_comptes_PBIP.pbip` | Projet Power BI (format PBIP) à ouvrir dans Power BI Desktop |
+| `Arretes_de_comptes_PBIP.Report/` | Pages et visuels du rapport (PBIR) |
+| `Arretes_de_comptes_PBIP.SemanticModel/` | Modèle sémantique (TMDL) : tables, relations, mesures DAX |
+| `Arretes_de_comptes_PBIP.pdf` | Export PDF du rapport (exercice 2026) |
+| `Histoire du dashboard – Arrêtés de comptes v2.docx` | Le récit du tableau de bord, page par page |
+| `Kit de contrôles – Arrêtés de comptes.xlsx` | Les 122 contrôles couverts |
+
+## Données
+
+Les données ne sont pas dans le dépôt : environ 12 Go de fichiers CSV entièrement fictifs. Aucun client, aucun collaborateur et aucune entreprise réels n'y figurent ; les utilisateurs sont désignés par des codes (par exemple AKW.GS3).
+
+Pour actualiser le modèle, placez les tables dans un dossier `Donnees\Tables\`, puis remplacez la valeur d'exemple du paramètre Power Query `P_Dossier_Donnees` (`C:\Chemin\vers\Donnees\`) par le chemin de votre dossier `Donnees\`.
+
+Le dictionnaire de données Amplitude de l'éditeur n'est pas diffusé.
+
+## Contact
+
+dikoume383@gmail.com

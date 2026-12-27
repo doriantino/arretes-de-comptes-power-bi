@@ -1,0 +1,70 @@
+/// Photo de Bksld à chaque fin de mois (champs officiels age, dev, ncp, suf, dco, sde). sde = dernier solde connu à la date dco, calculé par Bkcom.sde moins les mouvements (mvtc - mvtd) postérieurs. Sert aux évolutions mensuelles.
+table 'Bksld fin de mois'
+	isHidden
+	lineageTag: d8679189-ae31-4695-96a9-aa862b0dbd89
+
+	column age
+		lineageTag: 58de1fb0-d032-4929-971b-0d051c06e798
+		isNameInferred
+		sourceColumn: [age]
+
+	column dev
+		lineageTag: b155dd92-9ae1-4767-9fa4-3bc0d524e119
+		isNameInferred
+		sourceColumn: [dev]
+
+	column ncp
+		lineageTag: e7e6e39a-bd7a-4b27-b526-d58f53425891
+		isNameInferred
+		sourceColumn: [ncp]
+
+	column suf
+		lineageTag: 1a20f996-a9a3-4bdd-bf52-d55b304ccc10
+		isNameInferred
+		sourceColumn: [suf]
+
+	column dco
+		lineageTag: 1d088bc8-b584-45aa-bf58-a6f0adbee8d5
+		isNameInferred
+		sourceColumn: [dco]
+
+	column sde
+		lineageTag: 9c43f2b7-24cd-4bfa-9cb2-a9e1b7a50e76
+		isNameInferred
+		sourceColumn: [sde]
+
+	column Cle_Compte
+		lineageTag: 33daac43-054c-4816-8109-73197718fa16
+		isNameInferred
+		sourceColumn: [Cle_Compte]
+
+	partition 'Bksld fin de mois' = calculated
+		mode: import
+		source = ```
+				
+				VAR DMax = MAX ( Bksld[dco] )
+				VAR Fins = SELECTCOLUMNS ( FILTER ( ALL ( 'Calendrier'[Date] ), 'Calendrier'[Date] = EOMONTH ( 'Calendrier'[Date], 0 ) && 'Calendrier'[Date] <= DMax ), "dco", 'Calendrier'[Date] )
+				VAR T =
+				    GENERATE (
+				        Fins,
+				        VAR D = [dco]
+				        RETURN
+				            CALCULATETABLE (
+				                ADDCOLUMNS (
+				                    SUMMARIZE ( Bksld, Bksld[age], Bksld[dev], Bksld[ncp], Bksld[suf], Bksld[Cle_Compte] ),
+				                    "@apres", CALCULATE ( SUM ( Bksld[mvtc] ) - SUM ( Bksld[mvtd] ), Bksld[dco] > D )
+				                ),
+				                Bksld[dco] <= D
+				            )
+				    )
+				RETURN
+				    SELECTCOLUMNS (
+				        T,
+				        "age", Bksld[age], "dev", Bksld[dev], "ncp", Bksld[ncp], "suf", Bksld[suf],
+				        "dco", [dco],
+				        "sde", LOOKUPVALUE ( Bkcom[sde], Bkcom[Cle_Compte], Bksld[Cle_Compte] ) - [@apres],
+				        "Cle_Compte", Bksld[Cle_Compte]
+				    )
+				
+				```
+

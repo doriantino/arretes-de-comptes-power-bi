@@ -1,0 +1,24 @@
+# Cache et réglages locaux de Power BI Desktop
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Données, sauvegardes et fichier .pbix : trop lourds pour GitHub
+Donnees/
+_sauvegarde_*/
+*.pbix
+
+# Référentiel de l'éditeur Amplitude : non diffusé
+Dictionnaire Amplitude/
+Référentiel Amplitude*.xlsx
+Banque_du_Littoral_tables_Amplitude.zip
+
+# Guides personnels : non publiés
+Guide connecter Claude à Power BI Desktop.pdf
+Guide de configuration complet – Arrêtés de comptes.docx
+Procédure aligner les types de colonnes*.pdf
+
+# Réglages locaux et fichiers temporaires
+.claude/
+.mcp.json
+faire_v2.py
+~$*

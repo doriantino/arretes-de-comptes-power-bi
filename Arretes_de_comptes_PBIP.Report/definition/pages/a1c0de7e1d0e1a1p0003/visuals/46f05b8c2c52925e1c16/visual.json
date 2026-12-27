@@ -1,0 +1,275 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "46f05b8c2c52925e1c16",
+  "position": {
+    "x": 20,
+    "y": 1893,
+    "z": 305,
+    "height": 230,
+    "width": 1240,
+    "tabOrder": 305
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Points d'attention · toutes agences, janvier – novembre 2026",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#1B2533",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "22 autorisations accordées au-delà de la délégation du valideur (8 sur la même période de 2025), toutes sur des sociétés.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Ces autorisations dépassent les délégations de 1,86 Md FCFA au total, à travers 8 valideurs.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Le chargé d'affaires BNJ.CA1 (Douala Bonanjo) en valide 8, pour un excédent de 647 M FCFA.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "16 autorisations ont été validées par leur propre auteur (7 en 2025), par 13 agents : le double contrôle n'a pas joué.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "7 comptes clients exclus de l'arrêté ont été débiteurs : l'enjeu en agios est faible, mais la règle n'est pas respectée.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "À suivre : revoir les délégations de pouvoirs et les habilitations de validation.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E4E7EC'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

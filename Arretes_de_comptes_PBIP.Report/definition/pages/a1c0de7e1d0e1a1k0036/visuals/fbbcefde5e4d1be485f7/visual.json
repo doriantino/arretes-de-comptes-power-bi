@@ -1,0 +1,51 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "fbbcefde5e4d1be485f7",
+  "position": {
+    "x": 12,
+    "y": 166,
+    "z": 11,
+    "height": 190,
+    "width": 396,
+    "tabOrder": 11
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Nombre de jours de l'année retenu pour calculer les intérêts débiteurs, tel qu'annoncé dans les conditions générales.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

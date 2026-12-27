@@ -1,0 +1,275 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "1d59d3039dca0f728c55",
+  "position": {
+    "x": 648,
+    "y": 1141,
+    "z": 303,
+    "height": 470,
+    "width": 612,
+    "tabOrder": 303
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Points d'attention · toutes agences, janvier – novembre 2026",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#1B2533",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "94 écritures ont une date de valeur dans un mois déjà arrêté (21 un an plus tôt), pour 130 M FCFA ; 71 n'ont donné lieu à aucun nouvel arrêté.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Douala Deido concentre près de la moitié de ces écritures rétroactives (44).",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "62 crédits de fin de mois ont été repris par un débit identique dans les jours suivants (40 un an plus tôt) : le solde est habillé pour l'arrêté.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "6 mouvements ont été passés sur 6 comptes déjà clôturés.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "4 annulations sur 11 n'ont pas de contre-passation ; 10 chèques ont été rejetés après la date de valeur de leur remise, dont 5 à Douala Akwa.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "À retenir : les arrêtés déjà passés ne sont pas refaits quand on corrige le passé. Recalculer les mois touchés et verrouiller les comptes clôturés.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E4E7EC'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

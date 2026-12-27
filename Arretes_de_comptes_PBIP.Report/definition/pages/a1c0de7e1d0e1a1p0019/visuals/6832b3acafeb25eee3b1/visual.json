@@ -1,0 +1,76 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "6832b3acafeb25eee3b1",
+  "position": {
+    "x": 114,
+    "y": 749,
+    "z": 382,
+    "height": 96,
+    "width": 510,
+    "tabOrder": 382
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Installer le contrôle permanent",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#1B2533",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Relancer ce tableau de bord après chaque arrêté mensuel, avec un responsable par page et le suivi des corrections.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Responsables : Contrôle permanent · audit interne",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,101 @@
+table Bkacod
+	lineageTag: 92188ee8-ea9c-45f4-bcdb-15f8aa1a0d56
+
+	column age
+		dataType: string
+		lineageTag: 3f0329dc-a2ad-4589-be30-e12ea0588626
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column lien
+		dataType: string
+		lineageTag: 5bb38d97-ce9d-4967-be62-3cabdfb6c6f7
+		summarizeBy: none
+		sourceColumn: lien
+
+		annotation SummarizationSetBy = Automatic
+
+	column datr
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c7b8979d-9315-44ad-a4e3-5a291a190fc0
+		summarizeBy: none
+		sourceColumn: datr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column plaf
+		dataType: double
+		lineageTag: adc2f238-6d92-4efd-acc1-83be8942a4ff
+		summarizeBy: sum
+		sourceColumn: plaf
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cnr1
+		dataType: string
+		lineageTag: 5ade0a77-0ec1-4402-bb76-c6f32b7f0d05
+		summarizeBy: none
+		sourceColumn: cnr1
+
+		annotation SummarizationSetBy = Automatic
+
+	column cnr2
+		dataType: string
+		lineageTag: 0885ab07-2f11-4863-a43e-49b1676e2be3
+		summarizeBy: none
+		sourceColumn: cnr2
+
+		annotation SummarizationSetBy = Automatic
+
+	column cnr3
+		dataType: string
+		lineageTag: 0ac7a953-5193-41bc-9ebe-5c85d8d4ab7a
+		summarizeBy: none
+		sourceColumn: cnr3
+
+		annotation SummarizationSetBy = Automatic
+
+	column cnrs
+		dataType: string
+		lineageTag: a47eb09b-5257-40a2-b7ee-e06772650387
+		summarizeBy: none
+		sourceColumn: cnrs
+
+		annotation SummarizationSetBy = Automatic
+
+	column whole
+		dataType: string
+		lineageTag: 0b516c5b-94de-4032-8219-d60c4eed6ae3
+		summarizeBy: none
+		sourceColumn: whole
+
+		annotation SummarizationSetBy = Automatic
+
+	column cre
+		dataType: string
+		lineageTag: 83afada1-7be0-4b8c-9952-72fe9e6f4e5a
+		summarizeBy: none
+		sourceColumn: cre
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Bkacod = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkacod"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

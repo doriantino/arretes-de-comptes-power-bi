@@ -1,0 +1,63 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "a1c0de7e1d0e1a1p0010",
+  "displayName": "4.1 Inventaire et coût des dérogations",
+  "displayOption": "FitToWidth",
+  "height": 1719,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F7'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F7'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "157489fe5f779607526e",
+      "target": "88f6dc20baecf79d9ac1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ea9e54d81d0f55d5fb38",
+      "target": "88f6dc20baecf79d9ac1",
+      "type": "NoFilter"
+    }
+  ]
+}

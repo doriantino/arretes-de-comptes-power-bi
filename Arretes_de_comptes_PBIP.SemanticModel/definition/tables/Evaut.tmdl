@@ -1,0 +1,48 @@
+table Evaut
+	lineageTag: 757041b2-f02e-438a-aea5-2a9c55462257
+
+	column cuti
+		dataType: string
+		lineageTag: c9d20b1e-5034-4442-b751-d7b6ef723171
+		summarizeBy: none
+		sourceColumn: cuti
+
+		annotation SummarizationSetBy = Automatic
+
+	column nprgr
+		dataType: string
+		lineageTag: 6fbe6296-53d5-4b37-a4bd-78d030d2d9cb
+		summarizeBy: none
+		sourceColumn: nprgr
+
+		annotation SummarizationSetBy = Automatic
+
+	column cmis
+		dataType: string
+		lineageTag: ec8ac3e8-11e6-4350-b651-fec86101f5ac
+		summarizeBy: none
+		sourceColumn: cmis
+
+		annotation SummarizationSetBy = Automatic
+
+	column agaut
+		dataType: string
+		lineageTag: 543d83cd-9e03-4063-a292-95074c3acef1
+		summarizeBy: none
+		sourceColumn: agaut
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Evaut = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Evaut"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

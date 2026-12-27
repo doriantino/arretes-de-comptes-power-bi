@@ -1,0 +1,63 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "a1c0de7e1d0e1a1p0007",
+  "displayName": "3.1 Intérêts et taux",
+  "displayOption": "FitToWidth",
+  "height": 1887,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F7'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F7'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "978a0710e1dd67d4d3f8",
+      "target": "8dd36df5ec51047d86be",
+      "type": "NoFilter"
+    },
+    {
+      "source": "60f38b8ac22748706439",
+      "target": "8dd36df5ec51047d86be",
+      "type": "NoFilter"
+    }
+  ]
+}

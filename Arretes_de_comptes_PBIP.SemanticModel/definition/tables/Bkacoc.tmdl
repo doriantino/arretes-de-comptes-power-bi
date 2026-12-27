@@ -1,0 +1,70 @@
+table Bkacoc
+	lineageTag: 7bd2ca85-f6a0-4572-ab14-8ecdf0a4db4f
+
+	column age
+		dataType: string
+		lineageTag: 6cb31949-ffad-4d68-8f45-ec59ac336ebb
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column lien
+		dataType: string
+		lineageTag: 1cc4ce3c-ac0a-4004-a875-86115cc15d02
+		summarizeBy: none
+		sourceColumn: lien
+
+		annotation SummarizationSetBy = Automatic
+
+	column datp
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fc773935-3648-4e83-9d01-5648408dcf4b
+		summarizeBy: none
+		sourceColumn: datp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column nord
+		dataType: int64
+		formatString: 0
+		lineageTag: d9f98a4d-74eb-427d-8c08-0a121a6de266
+		summarizeBy: sum
+		sourceColumn: nord
+
+		annotation SummarizationSetBy = Automatic
+
+	column ctcr
+		dataType: string
+		lineageTag: 55b30c8d-ee98-441e-99da-82f782055076
+		summarizeBy: none
+		sourceColumn: ctcr
+
+		annotation SummarizationSetBy = Automatic
+
+	column plaf
+		dataType: double
+		lineageTag: 3b3bebcc-f7b3-4ae9-8ac8-5f6cf731a3e1
+		summarizeBy: sum
+		sourceColumn: plaf
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Bkacoc = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkacoc"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

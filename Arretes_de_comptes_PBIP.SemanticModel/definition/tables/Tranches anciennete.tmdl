@@ -1,0 +1,43 @@
+table 'Tranches anciennete'
+	lineageTag: 7d81c632-e1f3-4e9f-b640-fd6c0e7f39c1
+
+	column Tranche
+		lineageTag: c42eb8f1-f135-43ef-9042-4fa63c8798f2
+		isNameInferred
+		sourceColumn: [Tranche]
+		sortByColumn: Ordre
+
+	column Ordre
+		isHidden
+		lineageTag: 8c462d3e-5f70-4a40-8c57-a475bb06ac3e
+		isNameInferred
+		sourceColumn: [Ordre]
+
+	column JoursMin
+		isHidden
+		lineageTag: d00f36a1-c8e8-42b1-86d8-56632d79fb0c
+		isNameInferred
+		sourceColumn: [JoursMin]
+
+	column JoursMax
+		isHidden
+		lineageTag: 8eb5469e-d53b-456d-a0a7-95a856ad8495
+		isNameInferred
+		sourceColumn: [JoursMax]
+
+	partition 'Tranches anciennete' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Tranche", STRING,
+				    "Ordre", INTEGER,
+				    "JoursMin", INTEGER,
+				    "JoursMax", INTEGER,
+				    {
+				        { "0 à 30 jours", 1, 0, 30 },
+				        { "31 à 60 jours", 2, 31, 60 },
+				        { "61 à 90 jours", 3, 61, 90 },
+				        { "Plus de 90 jours", 4, 91, 100000 }
+				    }
+				)
+

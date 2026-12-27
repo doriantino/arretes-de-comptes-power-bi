@@ -1,0 +1,275 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "a3c6c7d6a2c8c6a9d57e",
+  "position": {
+    "x": 648,
+    "y": 1309,
+    "z": 303,
+    "height": 470,
+    "width": 612,
+    "tabOrder": 303
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Points d'attention · toutes agences, janvier – novembre 2026",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#1B2533",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "292 504 tickets d'arrêté de janvier à novembre 2026, pour 2,25 Md FCFA d'intérêts débiteurs facturés.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "111 tickets appliquent un taux différent de la grille du compte (61 un an plus tôt) ; 110 sont en dessous, de 3,9 points en moyenne.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "192 tickets de comptes courants débiteurs ne facturent aucun intérêt (Douala Akwa 45, Yaoundé Centre 27) ; le manque estimé reste faible : 68 500 FCFA.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "2 grilles de taux sont incohérentes : un taux de dépassement plus bas que le taux normal, et un taux sans autorisation à zéro.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "1 781 tickets facturent une commission de plus fort découvert supérieure aux intérêts, dont 291 à Douala Bonanjo : des découverts en pics.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "À retenir : les écarts de taux vont presque tous dans le sens du client. Ce sont moins des erreurs que des faveurs, que l'acte suivant examine.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E4E7EC'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

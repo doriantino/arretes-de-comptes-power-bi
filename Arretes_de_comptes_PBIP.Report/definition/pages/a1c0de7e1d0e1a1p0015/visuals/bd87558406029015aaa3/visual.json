@@ -1,0 +1,275 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "bd87558406029015aaa3",
+  "position": {
+    "x": 648,
+    "y": 1141,
+    "z": 303,
+    "height": 470,
+    "width": 612,
+    "tabOrder": 303
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Points d'attention · toutes agences, janvier – novembre 2026",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#1B2533",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "5pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "99 tickets de créances en souffrance (9 comptes) ont leurs agios en produits au lieu d'être réservés : 5,36 M FCFA qui gonflent le résultat.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "33 tickets de comptes au contentieux sont encore arrêtés normalement (3 comptes × 11 mois) : 11 à Douala Bonanjo, 11 à Douala Akwa, 11 à Yaoundé Mvan.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "À l'inverse, 33 tickets de comptes sains ont leurs agios réservés (3 autres comptes × 11 mois, 179 200 FCFA), à Yaoundé Centre et Garoua. Même nombre, aucun ticket en commun.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "182 extournes d'agios (162 un an plus tôt) ont rendu 1,27 M FCFA à 54 clients ; à Bafoussam, un seul utilisateur en a passé 23.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "▸  ",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "2 reprises d'agios réservés en produits ont été passées sans aucun encaissement préalable du client.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "3pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "À retenir : des agios en produits sur une créance douteuse surévaluent le résultat. Chaque extourne, elle, est une sortie d'argent qui doit être justifiée.",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#1B2533",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E4E7EC'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,74 @@
+/// Source externe à Amplitude : conclusions de la revue des habilitations. Table hors dictionnaire Amplitude, fournie à côté des extractions.
+table ext_revue_hab
+	lineageTag: 9dc6c542-1267-45de-ad01-fe63df2d5884
+
+	column date_revue
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e9c2bd28-d923-47e8-abd0-cc53cdddc1e9
+		summarizeBy: none
+		sourceColumn: date_revue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cuti
+		dataType: string
+		lineageTag: 0eabd408-0643-4083-9220-eb14356e305a
+		summarizeBy: none
+		sourceColumn: cuti
+
+		annotation SummarizationSetBy = Automatic
+
+	column nprgr
+		dataType: string
+		lineageTag: f794f77d-75f1-44d9-9839-d8827b241e84
+		summarizeBy: none
+		sourceColumn: nprgr
+
+		annotation SummarizationSetBy = Automatic
+
+	column conclusion
+		dataType: string
+		lineageTag: c160dacd-0c35-4ca4-bcf5-5cde3a19de42
+		summarizeBy: none
+		sourceColumn: conclusion
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_limite
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: df564f0a-14e8-4e21-819a-4224ae495b23
+		summarizeBy: none
+		sourceColumn: date_limite
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column realise_le
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 229b6794-1b00-47d2-b929-de46e22e1efa
+		summarizeBy: none
+		sourceColumn: realise_le
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition ext_revue_hab = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("ext_revue_hab"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,72 @@
+table Bkfus
+	lineageTag: a89fd085-9516-4fb5-802f-1e1e4fdde945
+
+	column age
+		dataType: string
+		lineageTag: 00e4c689-12e4-40a8-b114-2cf492d1a3a6
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column dev
+		dataType: string
+		lineageTag: 0c3954a3-87ad-4310-971c-4f7da0c68a41
+		summarizeBy: none
+		sourceColumn: dev
+
+		annotation SummarizationSetBy = Automatic
+
+	column ncp
+		dataType: string
+		lineageTag: 9eb61607-9ece-4998-9db2-571d5dad7d23
+		summarizeBy: none
+		sourceColumn: ncp
+
+		annotation SummarizationSetBy = Automatic
+
+	column suf
+		dataType: string
+		lineageTag: 3bcffa77-e30c-4d22-8a9b-3e83938ee038
+		summarizeBy: none
+		sourceColumn: suf
+
+		annotation SummarizationSetBy = Automatic
+
+	column clc
+		dataType: string
+		lineageTag: ac89794d-a72d-44b5-8620-560ad4db26cc
+		summarizeBy: none
+		sourceColumn: clc
+
+		annotation SummarizationSetBy = Automatic
+
+	column trait
+		dataType: string
+		lineageTag: a20a141b-06fb-4fad-ab82-2d80c7bd4ae7
+		summarizeBy: none
+		sourceColumn: trait
+
+		annotation SummarizationSetBy = Automatic
+
+	column lien
+		dataType: string
+		lineageTag: 53547974-f21e-4321-bd1f-af5bdedb43bb
+		summarizeBy: none
+		sourceColumn: lien
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Bkfus = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkfus"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

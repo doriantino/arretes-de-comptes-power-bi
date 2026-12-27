@@ -1,0 +1,163 @@
+table Bkdarb
+	lineageTag: aa7a3461-ed92-4c72-aed2-625b284566ea
+
+	column age
+		dataType: string
+		lineageTag: 822bdaf6-2505-4ea4-92bc-9b2e914022c3
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column dev
+		dataType: string
+		lineageTag: 891d6856-ea31-460f-8bfe-6a1ec8fe5bd9
+		summarizeBy: none
+		sourceColumn: dev
+
+		annotation SummarizationSetBy = Automatic
+
+	column ncp
+		dataType: string
+		lineageTag: 3c83cf43-3292-4e1a-b1c3-a334d7fd0e6f
+		summarizeBy: none
+		sourceColumn: ncp
+
+		annotation SummarizationSetBy = Automatic
+
+	column suf
+		dataType: string
+		lineageTag: 5bb6739d-9507-4d3c-8767-86a669749517
+		summarizeBy: none
+		sourceColumn: suf
+
+		annotation SummarizationSetBy = Automatic
+
+	column anc
+		dataType: int64
+		formatString: 0
+		lineageTag: 47e16a08-c4a3-42e2-ac79-a64aeb609380
+		summarizeBy: sum
+		sourceColumn: anc
+
+		annotation SummarizationSetBy = Automatic
+
+	column moc
+		dataType: int64
+		formatString: 0
+		lineageTag: 6a1a1a6a-abf9-4bcb-8b8d-cc733a4387f8
+		summarizeBy: sum
+		sourceColumn: moc
+
+		annotation SummarizationSetBy = Automatic
+
+	column typa
+		dataType: string
+		lineageTag: 94df51ae-3aea-4a81-9268-f3a601cfb5e5
+		summarizeBy: none
+		sourceColumn: typa
+
+		annotation SummarizationSetBy = Automatic
+
+	column ctde
+		dataType: double
+		lineageTag: c360d5e1-c036-4598-b484-4fc382ea3f94
+		summarizeBy: sum
+		sourceColumn: ctde
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tdec
+		dataType: double
+		lineageTag: 84dd1d93-eec3-4405-b122-4db4e88323d1
+		summarizeBy: sum
+		sourceColumn: tdec
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bdec
+		dataType: double
+		lineageTag: 1ecc181b-96a4-4b98-9730-2dabf4e8add7
+		summarizeBy: sum
+		sourceColumn: bdec
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column idec
+		dataType: double
+		lineageTag: 0c970611-c0f3-4d0d-9466-12706b5715ba
+		summarizeBy: sum
+		sourceColumn: idec
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mdec
+		dataType: double
+		lineageTag: 96e92c39-26bf-4290-8055-cae445c8ecc7
+		summarizeBy: sum
+		sourceColumn: mdec
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column moid
+		dataType: int64
+		formatString: 0
+		lineageTag: 57bccf2a-8754-48c8-b7de-954ddfe34163
+		summarizeBy: sum
+		sourceColumn: moid
+
+		annotation SummarizationSetBy = Automatic
+
+	column comc
+		dataType: double
+		lineageTag: 14df187d-a39e-4054-8342-9f156f828664
+		summarizeBy: sum
+		sourceColumn: comc
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column comp
+		dataType: double
+		lineageTag: 429cad1b-d137-40fa-a58b-0b2a9ee0b8af
+		summarizeBy: sum
+		sourceColumn: comp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tindb
+		dataType: double
+		lineageTag: 93426119-ce31-4aa3-ae7f-8d1971a312aa
+		summarizeBy: sum
+		sourceColumn: tindb
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Bkdarb = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkdarb"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

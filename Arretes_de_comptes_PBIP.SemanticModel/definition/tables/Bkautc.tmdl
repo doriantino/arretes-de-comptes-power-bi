@@ -1,0 +1,181 @@
+table Bkautc
+	lineageTag: fec20a85-85c9-4245-a213-0075b83cd360
+
+	column age
+		dataType: string
+		lineageTag: 191d7b59-2daa-45b8-8492-4bf1fdcef4e2
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column dev
+		dataType: string
+		lineageTag: 98967eec-78b1-4fd5-b3a6-c9ce750f201b
+		summarizeBy: none
+		sourceColumn: dev
+
+		annotation SummarizationSetBy = Automatic
+
+	column ncp
+		dataType: string
+		lineageTag: 2a7f4bbc-f56c-447a-8793-49709fc29689
+		summarizeBy: none
+		sourceColumn: ncp
+
+		annotation SummarizationSetBy = Automatic
+
+	column suf
+		dataType: string
+		lineageTag: aa1e6d4f-8762-4674-a15b-f14f0c048e1a
+		summarizeBy: none
+		sourceColumn: suf
+
+		annotation SummarizationSetBy = Automatic
+
+	column naut
+		dataType: string
+		lineageTag: cc30caaa-10f9-46a5-8f2a-8edc547657a0
+		summarizeBy: none
+		sourceColumn: naut
+
+		annotation SummarizationSetBy = Automatic
+
+	column nord
+		dataType: int64
+		formatString: 0
+		lineageTag: 2d259b5a-d8e9-4a44-8f54-c9cf03e329ce
+		summarizeBy: sum
+		sourceColumn: nord
+
+		annotation SummarizationSetBy = Automatic
+
+	column maut
+		dataType: int64
+		formatString: 0
+		lineageTag: 81d5ed5d-61de-4f1a-a3c9-5320e0cb0020
+		summarizeBy: sum
+		sourceColumn: maut
+
+		annotation SummarizationSetBy = Automatic
+
+	column debut
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a60278bf-1700-4d46-aac8-2de5ff9c7dfa
+		summarizeBy: none
+		sourceColumn: debut
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fin
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d981d34d-f129-408e-b1a4-82af7e0d1dab
+		summarizeBy: none
+		sourceColumn: fin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column typ
+		dataType: string
+		lineageTag: ea76b786-eb19-43c7-9812-76dd704d9671
+		summarizeBy: none
+		sourceColumn: typ
+
+		annotation SummarizationSetBy = Automatic
+
+	column eta
+		dataType: string
+		lineageTag: 2a43b431-1645-4d87-98fe-c98034105dd3
+		summarizeBy: none
+		sourceColumn: eta
+
+		annotation SummarizationSetBy = Automatic
+
+	column uti
+		dataType: string
+		lineageTag: 8e1aaf96-a7fe-48f8-bc94-4e8aef076c22
+		summarizeBy: none
+		sourceColumn: uti
+
+		annotation SummarizationSetBy = Automatic
+
+	column uta
+		dataType: string
+		lineageTag: 34744f1a-a39a-44d6-80cd-2d1af8f7e69a
+		summarizeBy: none
+		sourceColumn: uta
+
+		annotation SummarizationSetBy = Automatic
+
+	column teg
+		dataType: double
+		lineageTag: 2027cf9a-1495-487b-ba02-89fd3055c214
+		summarizeBy: sum
+		sourceColumn: teg
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dou
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9d7dc59f-e40e-47ac-b206-b1cc4bd135fd
+		summarizeBy: none
+		sourceColumn: dou
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column sit
+		dataType: string
+		lineageTag: a5cf3229-eb51-410e-8fb0-2a44552470fd
+		summarizeBy: none
+		sourceColumn: sit
+
+		annotation SummarizationSetBy = Automatic
+
+	column dmo
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1c319b61-1a73-433e-96c5-cf9eccf95eae
+		summarizeBy: none
+		sourceColumn: dmo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column utf
+		dataType: string
+		lineageTag: 7accb0d9-d5cc-453f-82f2-6d7cafad12db
+		summarizeBy: none
+		sourceColumn: utf
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cle_Compte = Bkautc[age] & "-" & Bkautc[dev] & "-" & Bkautc[ncp] & "-" & Bkautc[suf]
+		dataType: string
+		isHidden
+		lineageTag: 60f6cb4d-a121-43f5-893d-7493dc1c8615
+
+	partition Bkautc = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkautc"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

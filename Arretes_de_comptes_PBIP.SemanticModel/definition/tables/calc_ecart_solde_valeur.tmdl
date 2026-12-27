@@ -1,0 +1,90 @@
+/// Table calculée (DAX) à partir de Bksld et bkhis (démarche du kit M2-14). Une ligne par solde en valeur historisé de 2026 qui ne se retrouve pas à partir du solde en valeur précédent du compte et des mouvements dont la date de valeur tombe entre les deux (écart > 1 FCFA). ecart = solde précédent + mouvements − solde historisé.
+table calc_ecart_solde_valeur
+	lineageTag: e0e56a5c-8df9-430e-ace0-b704dd31a11f
+
+	column age
+		lineageTag: e8fe4827-fe4a-4054-a9e1-0a50ac419e4b
+		isNameInferred
+		sourceColumn: [age]
+
+	column dev
+		lineageTag: 47981dae-ef94-4a0e-86a8-684faca4deaf
+		isNameInferred
+		sourceColumn: [dev]
+
+	column ncp
+		lineageTag: 65c86dd8-6df4-41e1-bfa8-f9f09e56818b
+		isNameInferred
+		sourceColumn: [ncp]
+
+	column suf
+		lineageTag: 0b890ed6-8426-4f6b-ab9e-0e9e67941fd2
+		isNameInferred
+		sourceColumn: [suf]
+
+	column dco
+		lineageTag: 2ddc325b-5d0e-40e2-915c-681c349606d1
+		isNameInferred
+		sourceColumn: [dco]
+
+	column solde_valeur_precedent
+		lineageTag: ee5cfadb-3a08-40bc-b21d-077f8077f64d
+		isNameInferred
+		sourceColumn: [solde_valeur_precedent]
+
+	column mouvements
+		lineageTag: c6ef04d4-46f4-44f5-8d4f-db1291763924
+		isNameInferred
+		sourceColumn: [mouvements]
+
+	column solde_valeur_historise
+		lineageTag: bae73e9e-e747-40c1-b03a-98c092da94f7
+		isNameInferred
+		sourceColumn: [solde_valeur_historise]
+
+	column ecart
+		lineageTag: b964960c-9ee2-4c40-acfd-80d771f5a672
+		isNameInferred
+		sourceColumn: [ecart]
+
+	partition calc_ecart_solde_valeur = calculated
+		source = ```
+				// Contrôle M2-14 : le solde en valeur historisé (Bksld.sdval) doit se retrouver à partir des mouvements (bkhis, par date de valeur).
+				// Pour chaque solde historisé de 2026 : solde en valeur précédent du compte + mouvements dont la date de valeur tombe entre les deux soldes.
+				// Un mouvement daté d'un jour sans solde historisé est rattaché au solde suivant. Seuls les écarts de plus d'1 FCFA sont gardés.
+				VAR DEB = DATE ( 2026, 1, 1 )
+				VAR AvecMvt = TREATAS ( CALCULATETABLE ( VALUES ( bkhis[ncp] )  ), Bksld[ncp] )
+				VAR Comptes = ADDCOLUMNS ( CALCULATETABLE ( VALUES ( Bksld[ncp] ), AvecMvt  ),
+				    "@dp", CALCULATE ( MAX ( Bksld[dco] ), Bksld[dco] < DEB ), "@df", CALCULATE ( MIN ( Bksld[dco] ), Bksld[dco] >= DEB ) )
+				VAR LastP = SELECTCOLUMNS ( FILTER ( Comptes, NOT ISBLANK ( [@dp] ) ), "ncp", Bksld[ncp], "dco", [@dp] )
+				VAR Prem = SELECTCOLUMNS ( FILTER ( Comptes, NOT ISBLANK ( [@df] ) && NOT ISBLANK ( [@dp] ) ), "n", Bksld[ncp] & "", "dp", [@dp], "kf", Bksld[ncp] & "|" & FORMAT ( [@df], "yyyymmdd" ) )
+				VAR DMin = MINX ( Prem, [dp] )
+				VAR Rel = DISTINCT ( UNION (
+				    CALCULATETABLE ( SUMMARIZE ( Bksld, Bksld[age], Bksld[dev], Bksld[ncp], Bksld[suf], Bksld[dco], Bksld[sdval] ), Bksld[dco] >= DEB, AvecMvt  ),
+				    CALCULATETABLE ( SUMMARIZE ( Bksld, Bksld[age], Bksld[dev], Bksld[ncp], Bksld[suf], Bksld[dco], Bksld[sdval] ), TREATAS ( LastP, Bksld[ncp], Bksld[dco] ) ) ) )
+				VAR E = SELECTCOLUMNS ( FILTER ( Rel, Bksld[dco] >= DEB ),
+				    "k", Bksld[ncp] & "|" & FORMAT ( Bksld[dco], "yyyymmdd" ), "age", Bksld[age] & "", "dev", Bksld[dev] & "", "n", Bksld[ncp] & "", "suf", Bksld[suf] & "",
+				    "dco", Bksld[dco], "v", Bksld[sdval],
+				    "vp", MAXX ( OFFSET ( -1, Rel, ORDERBY ( Bksld[dco], ASC ), PARTITIONBY ( Bksld[ncp] ) ), Bksld[sdval] ) )
+				VAR Cles = SELECTCOLUMNS ( E, "k", [k] )
+				VAR Mv26 = SELECTCOLUMNS ( CALCULATETABLE ( SUMMARIZE ( bkhis, bkhis[ncp], bkhis[dva] ), bkhis[dva] >= DEB  ),
+				    "k", bkhis[ncp] & "|" & FORMAT ( bkhis[dva], "yyyymmdd" ), "n", bkhis[ncp] & "", "d", bkhis[dva], "x", CALCULATE ( SUMX ( bkhis, IF ( bkhis[sen] = "C", bkhis[mon], - bkhis[mon] ) ) ) )
+				VAR Mv25 = SELECTCOLUMNS ( CALCULATETABLE ( SUMMARIZE ( bkhis, bkhis[ncp], bkhis[dva] ), bkhis[dva] > DMin, bkhis[dva] < DEB  ),
+				    "n", bkhis[ncp] & "", "d", bkhis[dva], "x", CALCULATE ( SUMX ( bkhis, IF ( bkhis[sen] = "C", bkhis[mon], - bkhis[mon] ) ) ) )
+				VAR Avant = SELECTCOLUMNS ( FILTER ( NATURALINNERJOIN ( Mv25, Prem ), [d] > [dp] ), "k", [kf], "x", [x] )
+				VAR Directs = SELECTCOLUMNS ( NATURALINNERJOIN ( Mv26, Cles ), "k", [k], "x", [x] )
+				VAR Autres = NATURALINNERJOIN ( Mv26, EXCEPT ( SELECTCOLUMNS ( Mv26, "k", [k] ), Cles ) )
+				VAR AutresB = SELECTCOLUMNS ( Autres, "k",
+				        VAR n = [n] VAR d = [d]
+				        VAR b = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS ( Bksld ), Bksld[ncp] = n, Bksld[dco] > d )
+				        RETURN IF ( ISBLANK ( b ), "-", n & "|" & FORMAT ( b, "yyyymmdd" ) ), "x", [x] )
+				VAR Agg = GROUPBY ( UNION ( Directs, AutresB, Avant ), [k], "mv", SUMX ( CURRENTGROUP (), [x] ) )
+				VAR J = NATURALLEFTOUTERJOIN ( E, Agg )
+				VAR R = FILTER ( J, NOT ISBLANK ( [vp] ) && ABS ( [vp] + [mv] - [v] ) > 1 )
+				RETURN
+				    SELECTCOLUMNS ( R, "age", [age], "dev", [dev], "ncp", [n], "suf", [suf], "dco", [dco], "solde_valeur_precedent", [vp],
+				        "mouvements", IF ( ISBLANK ( [mv] ), 0, [mv] ), "solde_valeur_historise", [v], "ecart", [vp] + IF ( ISBLANK ( [mv] ), 0, [mv] ) - [v] )
+				
+				
+				```
+

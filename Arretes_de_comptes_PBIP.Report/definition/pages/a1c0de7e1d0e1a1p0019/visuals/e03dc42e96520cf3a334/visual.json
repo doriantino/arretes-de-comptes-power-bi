@@ -1,0 +1,76 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "e03dc42e96520cf3a334",
+  "position": {
+    "x": 114,
+    "y": 501,
+    "z": 342,
+    "height": 96,
+    "width": 510,
+    "tabOrder": 342
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Régulariser les découverts",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#1B2533",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Obtenir une décision pour chaque découvert sans autorisation, déclasser les débiteurs anciens, réserver les agios des créances en souffrance.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Responsables : Direction des risques · directeurs d'agence · comptabilité",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

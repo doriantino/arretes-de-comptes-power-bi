@@ -1,0 +1,126 @@
+/// Table calculée (DAX) à partir de Bkdar, Bkcom et bkhis, pour les contrôles de l'échelle recalculée (M2-09, M2-10, M2-13, M3-01, M3-05, M3-07). Une ligne par ticket d'arrêté 2026 : période arrêtée (date_debut = lendemain de la fin du ticket précédent ou ouverture du compte, au plus tôt le 01/12/2023 ; date_fin = fin du mois ou clôture du compte) et montants du ticket. Comptes internes 572* et comptes sans mouvement exclus.
+table calc_periodes_tickets
+	isHidden
+	lineageTag: 32c66bc8-4e89-4163-9f62-d1eac89d08f6
+
+	column age
+		lineageTag: 32c16656-3c79-42e2-9b48-dba3ff61ee04
+		isNameInferred
+		sourceColumn: [age]
+
+	column dev
+		lineageTag: ddebe90e-ff19-4789-8eb0-b85b3966a179
+		isNameInferred
+		sourceColumn: [dev]
+
+	column ncp
+		lineageTag: a4076321-ea18-4213-828f-5cf05bf1c623
+		isNameInferred
+		sourceColumn: [ncp]
+
+	column suf
+		lineageTag: 2d003add-50d8-4357-81e4-0ade101fc2d0
+		isNameInferred
+		sourceColumn: [suf]
+
+	column annee
+		lineageTag: aa3ea239-6183-4633-9bfd-4068b9b37a40
+		isNameInferred
+		sourceColumn: [annee]
+
+	column mois
+		lineageTag: 6ccf78c2-df4d-4514-a0b6-a99774e54d4f
+		isNameInferred
+		sourceColumn: [mois]
+
+	column typa
+		lineageTag: 970d2994-8826-413a-84f9-8a4d903743a1
+		isNameInferred
+		sourceColumn: [typa]
+
+	column solde
+		lineageTag: 6bcf4b30-a793-459a-aebc-236091bba79f
+		isNameInferred
+		sourceColumn: [solde]
+
+	column nb_db
+		lineageTag: 39daa4ec-9641-489c-a595-019e87969d89
+		isNameInferred
+		sourceColumn: [nb_db]
+
+	column nbjd
+		lineageTag: a265682a-c5e3-4fff-a15e-a93c839a69d7
+		isNameInferred
+		sourceColumn: [nbjd]
+
+	column bidb
+		lineageTag: dfbad9de-2a34-4d76-9f67-cfaed8745dfc
+		isNameInferred
+		sourceColumn: [bidb]
+
+	column bidba
+		lineageTag: c85736dc-fe6e-47e0-8bc5-cb49ce22f8a6
+		isNameInferred
+		sourceColumn: [bidba]
+
+	column sar
+		lineageTag: f05eec23-dbb7-41cb-986f-2592220523f4
+		isNameInferred
+		sourceColumn: [sar]
+
+	column cli
+		lineageTag: 9ce5e1e5-2197-4c5f-a58f-8adcca5218a1
+		isNameInferred
+		sourceColumn: [cli]
+
+	column cha
+		lineageTag: dbec131a-59cb-4aab-b7f6-f457e552569a
+		isNameInferred
+		sourceColumn: [cha]
+
+	column date_debut
+		lineageTag: 7dacdb75-3342-4b42-a30c-5464d92f6a11
+		isNameInferred
+		sourceColumn: [date_debut]
+
+	column date_fin
+		lineageTag: 9ee79b1a-312b-4a74-a6da-eaa33716342b
+		isNameInferred
+		sourceColumn: [date_fin]
+
+	partition calc_periodes_tickets = calculated
+		source = ```
+				// Période de chaque ticket d'arrêté 2026 (Bkdar) : du lendemain de la fin du ticket précédent du compte
+				// (ou de l'ouverture du compte, au plus tôt le 01/12/2023) jusqu'à la fin du mois arrêté (ou la clôture du compte si elle a lieu dans le mois).
+				// Comptes internes (chapitre 572*) et comptes sans aucun mouvement exclus (démarche du kit).
+				VAR Tk =
+				    SUMMARIZE ( Bkdar, Bkdar[age], Bkdar[dev], Bkdar[ncp], Bkdar[suf], Bkdar[annee], Bkdar[mois], Bkdar[typa],
+				        Bkdar[solde], Bkdar[nb_db], Bkdar[nbjd], Bkdar[bidb], Bkdar[bidba], Bkdar[sar] )
+				VAR AvecPrec =
+				    ADDCOLUMNS ( Tk, "@prec", MAXX ( OFFSET ( -1, Tk, ORDERBY ( Bkdar[annee], ASC, Bkdar[mois], ASC ), PARTITIONBY ( Bkdar[ncp] ) ), Bkdar[annee] * 100 + Bkdar[mois] ) )
+				VAR T26 =
+				    SELECTCOLUMNS ( FILTER ( AvecPrec, Bkdar[annee] = 2026 ),
+				        "age", Bkdar[age] & "", "dev", Bkdar[dev] & "", "n", Bkdar[ncp] & "", "suf", Bkdar[suf] & "", "annee", Bkdar[annee] + 0, "mois", Bkdar[mois] + 0,
+				        "typa", Bkdar[typa] & "", "solde", Bkdar[solde] + 0, "nb_db", Bkdar[nb_db] + 0, "nbjd", Bkdar[nbjd] + 0, "bidb", Bkdar[bidb] + 0, "bidba", Bkdar[bidba] + 0,
+				        "sar", Bkdar[sar] & "", "prec", [@prec] )
+				VAR Comptes =
+				    SELECTCOLUMNS ( FILTER ( Bkcom, NOT ( LEFT ( Bkcom[cha], 3 ) = "572" ) && Bkcom[ncp] IN VALUES ( bkhis[ncp] ) ),
+				        "n", Bkcom[ncp] & "", "cli", Bkcom[cli] & "", "cha", Bkcom[cha] & "", "cfe", Bkcom[cfe] & "", "dfe", Bkcom[dfe], "dou", Bkcom[dou] )
+				VAR J = NATURALINNERJOIN ( T26, Comptes )
+				VAR R =
+				    ADDCOLUMNS ( J,
+				        "date_fin",
+				            IF ( [cfe] = "O" && NOT ISBLANK ( [dfe] ) && YEAR ( [dfe] ) = [annee] && MONTH ( [dfe] ) = [mois], [dfe], EOMONTH ( DATE ( [annee], [mois], 1 ), 0 ) ),
+				        "date_debut",
+				            IF ( ISBLANK ( [prec] ),
+				                MAX ( DATE ( 2023, 12, 1 ), [dou] ),
+				                VAR pa = INT ( [prec] / 100 ) VAR pm = MOD ( [prec], 100 )
+				                VAR fp = IF ( [cfe] = "O" && NOT ISBLANK ( [dfe] ) && YEAR ( [dfe] ) = pa && MONTH ( [dfe] ) = pm, [dfe], EOMONTH ( DATE ( pa, pm, 1 ), 0 ) )
+				                RETURN fp + 1 ) )
+				RETURN
+				    SELECTCOLUMNS ( R, "age", [age], "dev", [dev], "ncp", [n], "suf", [suf], "annee", [annee], "mois", [mois], "typa", [typa],
+				        "solde", [solde], "nb_db", [nb_db], "nbjd", [nbjd], "bidb", [bidb], "bidba", [bidba], "sar", [sar], "cli", [cli], "cha", [cha],
+				        "date_debut", [date_debut], "date_fin", [date_fin] )
+				
+				```
+

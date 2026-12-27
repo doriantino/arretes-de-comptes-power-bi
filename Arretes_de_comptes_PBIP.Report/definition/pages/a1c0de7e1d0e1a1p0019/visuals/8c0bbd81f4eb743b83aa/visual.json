@@ -1,0 +1,76 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "8c0bbd81f4eb743b83aa",
+  "position": {
+    "x": 114,
+    "y": 253,
+    "z": 302,
+    "height": 96,
+    "width": 510,
+    "tabOrder": 302
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Couper les accès",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#1B2533",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Retirer le droit de validation à ceux qui paramètrent, désactiver les identifiants des collaborateurs partis, rendre nominatifs les comptes génériques.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Responsables : DSI · RSSI · audit IT",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

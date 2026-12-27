@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "98447b48e7eeeb76a81c",
+  "position": {
+    "x": 20,
+    "y": 379,
+    "z": 150,
+    "height": 30,
+    "width": 1240,
+    "tabOrder": 150
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "ÉCHELLE RECALCULÉE",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "   Nombres, jours débiteurs, solde de départ et soldes en valeur : l'échelle du ticket se retrouve-t-elle ?",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

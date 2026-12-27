@@ -1,0 +1,2397 @@
+/// Mesures de l'Acte 5 · Du calcul au grand livre (contrôles M5 : comptabilisation des arrêtés).
+table 'Mesures Act5'
+	lineageTag: 2d6ebd8d-a9aa-55fe-a1f5-e028dc51157c
+
+	measure 'M5 Nb tickets d''arrêté' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( COUNTROWS ( Bkdar ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+		formatString: #,0
+		displayFolder: Volumes
+		lineageTag: 34242a84-6ca2-4dbc-bd08-5ab127a13b88
+
+	/// Somme des nets des tickets d'arrêté (montant que l'arrêté doit débiter ou créditer).
+	measure 'M5 Net à comptabiliser' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( SUM ( Bkdar[netc] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ) )
+		formatString: #,0
+		displayFolder: Volumes
+		lineageTag: a9de24a4-3fa9-47e7-9bcf-dd3e12d229d2
+
+	/// Intérêts, commissions de découvert et de mouvement, frais fixes des arrêtés portés en produits (hors agios réservés et arrêtés fusionnés).
+	measure 'M5 Produits d''arrêtés' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( ( SUM ( Bkdar[bidb] ) + SUM ( Bkdar[bidba] ) - SUM ( Bkdar[ridb] ) ) + ( SUM ( Bkdar[cdec] ) ) + ( SUM ( Bkdar[cmdi] ) + SUM ( Bkdar[cmds] ) - SUM ( Bkdar[rimvt] ) ) + ( SUM ( Bkdar[mfix] ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } )
+		formatString: #,0
+		displayFolder: Produits
+		lineageTag: 77fe01e4-9b04-4523-81ef-f93766388086
+
+	/// Produits d'agios enregistrés dans la balance comptable mensuelle.
+	measure 'M5 Produits en comptabilité' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN
+			    CALCULATE (
+			        SUM ( ext_balance[montant] ),
+			        ext_balance[poste] IN { "INTERETS", "COM_DECOUVERT", "COM_MOUVEMENT", "FRAIS_FIXES" },
+			        KEEPFILTERS ( FILTER ( ALL ( ext_balance[annee], ext_balance[mois] ), ext_balance[annee] * 100 + ext_balance[mois] >= MoisDebut && ext_balance[annee] * 100 + ext_balance[mois] <= MoisFin ) ),
+			        KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) )
+			    )
+		formatString: #,0
+		displayFolder: Produits
+		lineageTag: 0554f698-8298-41c6-bbf1-fa1c28486037
+
+	/// Comptes arrêtés le mois précédent, toujours ouverts, soumis à l'arrêté mensuel, mais absents des tickets du mois.
+	measure 'M5-01 Nb comptes non arrêtés' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Mois = CALCULATETABLE ( SUMMARIZE ( Bkdar, Bkdar[annee], Bkdar[mois] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ) )
+			RETURN
+			    SUMX (
+			        Mois,
+			        VAR a = Bkdar[annee]
+			        VAR m = Bkdar[mois]
+			        VAR FinMois = EOMONTH ( DATE ( a, m, 1 ), 0 )
+			        VAR Prec = EOMONTH ( FinMois, -1 )
+			        VAR Soumis = CALCULATETABLE ( VALUES ( Bkcom[ncp] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), Bkcom[arr] IN { "O", "R" }, Bkcom[parrd] = "M", Bkcom[cha] IN { "371100", "371200", "371300" },
+			                                      FILTER ( ALL ( Bkcom[cfe], Bkcom[dfe] ), Bkcom[cfe] = "N" || Bkcom[dfe] > FinMois ) )
+			        VAR Avant = CALCULATETABLE ( VALUES ( Bkdar[ncp] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = YEAR ( Prec ), Bkdar[mois] = MONTH ( Prec ),
+			                                     KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), TREATAS ( Soumis, Bkdar[ncp] ) )
+			        VAR Ce = CALCULATETABLE ( VALUES ( Bkdar[ncp] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m )
+			        RETURN COUNTROWS ( EXCEPT ( Avant, Ce ) )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Exhaustivité
+		lineageTag: 8a4fe471-12ce-493b-b870-b1ca7c9f5317
+
+	/// Tickets en trop : un même compte arrêté plusieurs fois pour la même période et le même type d'arrêté.
+	measure 'M5-02 Nb arrêtés en double' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( COUNTROWS ( Bkdar ) - COUNTROWS ( SUMMARIZE ( Bkdar, Bkdar[ncp], Bkdar[annee], Bkdar[mois], Bkdar[typa] ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+		formatString: #,0
+		displayFolder: Exactitude
+		lineageTag: b05b5364-3755-45f5-9d21-e882b594f40a
+
+	/// Tickets dont le net n'est pas la somme de ses composantes : agios et taxes, moins intérêts créditeurs, réductions et écrêtements.
+	measure 'M5-03 Nb tickets au total incohérent' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( COUNTROWS ( FILTER ( Bkdar, ABS ( Bkdar[bidb] + Bkdar[bidba] + Bkdar[midb] + Bkdar[cdec] + Bkdar[txdec] + Bkdar[cmdi] + Bkdar[cmds] + Bkdar[mcmvt] + Bkdar[mfix] + Bkdar[mffix] + Bkdar[micr] - Bkdar[bicr] - Bkdar[rimvt] - Bkdar[ridb] - Bkdar[ridec] - Bkdar[net] ) > 1 ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+		formatString: #,0
+		displayFolder: Exactitude
+		lineageTag: bdf1cf15-38d5-4a46-ae38-0cc6d4e9ad01
+
+	/// Comptes et périodes où le net calculé par l'arrêté diffère de plus d'1 FCFA de la somme des écritures d'arrêté (pièces AG).
+	measure 'M5-04 Nb tickets non rapprochés' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Cal =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( VALUES ( Bkdar[ncpm] ), "@s", CALCULATE ( SUM ( Bkdar[netc] ) ), "@w", CALCULATE ( SUMX ( Bkdar, Bkdar[netc] * ( Bkdar[annee] * 12 + Bkdar[mois] ) ) ) ),
+			            KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[netc] <> 0 ),
+			        "cpt", Bkdar[ncpm] & "", "s1", [@s], "w1", [@w]
+			    )
+			VAR Pas =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( VALUES ( bkhis[ncp] ),
+			                "@s", CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "D" ) - CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "C" ) + 0,
+			                "@w", CALCULATE ( SUMX ( bkhis, IF ( bkhis[sen] = "D", 1, -1 ) * bkhis[mon] * ( YEAR ( bkhis[dco] ) * 12 + MONTH ( bkhis[dco] ) ) ) ) + 0 ),
+			            bkhis[ope] IN { "AGI", "ICR" },
+			            bkhis[dco] >= DATE ( YEAR ( DebutPeriode ), MONTH ( DebutPeriode ), 1 ), bkhis[dco] <= EOMONTH ( FinPeriode, 0 ),
+			            KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ) ),
+			        "cpt", bkhis[ncp] & "", "s2", [@s], "w2", [@w]
+			    )
+			VAR Suspects =
+			    DISTINCT (
+			        UNION (
+			            SELECTCOLUMNS ( FILTER ( NATURALLEFTOUTERJOIN ( Cal, Pas ), ABS ( [s1] - [s2] ) > 1 || ABS ( [w1] - [w2] ) > 1 ), "cpt", [cpt] ),
+			            SELECTCOLUMNS ( FILTER ( NATURALLEFTOUTERJOIN ( Pas, Cal ), ISBLANK ( [s1] ) && ABS ( [s2] ) > 1 ), "cpt", [cpt] )
+			        )
+			    )
+			VAR Tickets =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( Bkdar, Bkdar[ncpm], Bkdar[annee], Bkdar[mois] ), "@n", CALCULATE ( SUM ( Bkdar[netc] ) ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[netc] <> 0,
+			                         TREATAS ( Suspects, Bkdar[ncpm] ) ),
+			        "cpt", Bkdar[ncpm] & "", "dat", EOMONTH ( DATE ( Bkdar[annee], Bkdar[mois], 1 ), 0 ), "calcule", [@n]
+			    )
+			VAR Ecritures0 =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( SUMMARIZE ( bkhis, bkhis[ncp], bkhis[dco] ), "@m", CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "D" ) - CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "C" ) + 0 ),
+			            bkhis[ope] IN { "AGI", "ICR" },
+			            bkhis[dco] >= DATE ( YEAR ( DebutPeriode ), MONTH ( DebutPeriode ), 1 ), bkhis[dco] <= EOMONTH ( FinPeriode, 0 ),
+			            KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), TREATAS ( Suspects, bkhis[ncp] )
+			        ),
+			        "cpt", bkhis[ncp] & "", "dat", EOMONTH ( bkhis[dco], 0 ), "passe0", [@m]
+			    )
+			VAR Ecritures = GROUPBY ( Ecritures0, [cpt], [dat], "passe", SUMX ( CURRENTGROUP (), [passe0] ) )
+			VAR TE = NATURALLEFTOUTERJOIN ( Tickets, Ecritures )
+			VAR ET = FILTER ( NATURALLEFTOUTERJOIN ( Ecritures, Tickets ), ISBLANK ( [calcule] ) && ABS ( [passe] ) > 1 )
+			VAR Ecarts = FILTER ( TE, ABS ( [calcule] - [passe] ) > 1 )
+			RETURN COUNTROWS ( Ecarts ) + COUNTROWS ( ET ) + 0
+		formatString: #,0
+		displayFolder: Rapprochement
+		lineageTag: 4f48bb02-b1e5-40dc-8754-56cd709ffa2e
+
+	/// Total des écarts, en valeur absolue, entre le net calculé et les écritures d'arrêté.
+	measure 'M5-04 Écart tickets / écritures' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Cal =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( VALUES ( Bkdar[ncpm] ), "@s", CALCULATE ( SUM ( Bkdar[netc] ) ), "@w", CALCULATE ( SUMX ( Bkdar, Bkdar[netc] * ( Bkdar[annee] * 12 + Bkdar[mois] ) ) ) ),
+			            KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[netc] <> 0 ),
+			        "cpt", Bkdar[ncpm] & "", "s1", [@s], "w1", [@w]
+			    )
+			VAR Pas =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( VALUES ( bkhis[ncp] ),
+			                "@s", CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "D" ) - CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "C" ) + 0,
+			                "@w", CALCULATE ( SUMX ( bkhis, IF ( bkhis[sen] = "D", 1, -1 ) * bkhis[mon] * ( YEAR ( bkhis[dco] ) * 12 + MONTH ( bkhis[dco] ) ) ) ) + 0 ),
+			            bkhis[ope] IN { "AGI", "ICR" },
+			            bkhis[dco] >= DATE ( YEAR ( DebutPeriode ), MONTH ( DebutPeriode ), 1 ), bkhis[dco] <= EOMONTH ( FinPeriode, 0 ),
+			            KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ) ),
+			        "cpt", bkhis[ncp] & "", "s2", [@s], "w2", [@w]
+			    )
+			VAR Suspects =
+			    DISTINCT (
+			        UNION (
+			            SELECTCOLUMNS ( FILTER ( NATURALLEFTOUTERJOIN ( Cal, Pas ), ABS ( [s1] - [s2] ) > 1 || ABS ( [w1] - [w2] ) > 1 ), "cpt", [cpt] ),
+			            SELECTCOLUMNS ( FILTER ( NATURALLEFTOUTERJOIN ( Pas, Cal ), ISBLANK ( [s1] ) && ABS ( [s2] ) > 1 ), "cpt", [cpt] )
+			        )
+			    )
+			VAR Tickets =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( Bkdar, Bkdar[ncpm], Bkdar[annee], Bkdar[mois] ), "@n", CALCULATE ( SUM ( Bkdar[netc] ) ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[netc] <> 0,
+			                         TREATAS ( Suspects, Bkdar[ncpm] ) ),
+			        "cpt", Bkdar[ncpm] & "", "dat", EOMONTH ( DATE ( Bkdar[annee], Bkdar[mois], 1 ), 0 ), "calcule", [@n]
+			    )
+			VAR Ecritures0 =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( SUMMARIZE ( bkhis, bkhis[ncp], bkhis[dco] ), "@m", CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "D" ) - CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "C" ) + 0 ),
+			            bkhis[ope] IN { "AGI", "ICR" },
+			            bkhis[dco] >= DATE ( YEAR ( DebutPeriode ), MONTH ( DebutPeriode ), 1 ), bkhis[dco] <= EOMONTH ( FinPeriode, 0 ),
+			            KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), TREATAS ( Suspects, bkhis[ncp] )
+			        ),
+			        "cpt", bkhis[ncp] & "", "dat", EOMONTH ( bkhis[dco], 0 ), "passe0", [@m]
+			    )
+			VAR Ecritures = GROUPBY ( Ecritures0, [cpt], [dat], "passe", SUMX ( CURRENTGROUP (), [passe0] ) )
+			VAR TE = NATURALLEFTOUTERJOIN ( Tickets, Ecritures )
+			VAR ET = FILTER ( NATURALLEFTOUTERJOIN ( Ecritures, Tickets ), ISBLANK ( [calcule] ) && ABS ( [passe] ) > 1 )
+			VAR Ecarts = FILTER ( TE, ABS ( [calcule] - [passe] ) > 1 )
+			RETURN SUMX ( Ecarts, ABS ( [calcule] - [passe] ) ) + SUMX ( ET, ABS ( [passe] ) )
+		formatString: #,0
+		displayFolder: Rapprochement
+		lineageTag: 4933d592-17b9-4b90-b844-a36d2619779c
+
+	/// Écart algébrique : positif, il manque des écritures par rapport au calcul.
+	measure 'M5-04 Écart net tickets / écritures' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Cal =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( VALUES ( Bkdar[ncpm] ), "@s", CALCULATE ( SUM ( Bkdar[netc] ) ), "@w", CALCULATE ( SUMX ( Bkdar, Bkdar[netc] * ( Bkdar[annee] * 12 + Bkdar[mois] ) ) ) ),
+			            KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[netc] <> 0 ),
+			        "cpt", Bkdar[ncpm] & "", "s1", [@s], "w1", [@w]
+			    )
+			VAR Pas =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( VALUES ( bkhis[ncp] ),
+			                "@s", CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "D" ) - CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "C" ) + 0,
+			                "@w", CALCULATE ( SUMX ( bkhis, IF ( bkhis[sen] = "D", 1, -1 ) * bkhis[mon] * ( YEAR ( bkhis[dco] ) * 12 + MONTH ( bkhis[dco] ) ) ) ) + 0 ),
+			            bkhis[ope] IN { "AGI", "ICR" },
+			            bkhis[dco] >= DATE ( YEAR ( DebutPeriode ), MONTH ( DebutPeriode ), 1 ), bkhis[dco] <= EOMONTH ( FinPeriode, 0 ),
+			            KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ) ),
+			        "cpt", bkhis[ncp] & "", "s2", [@s], "w2", [@w]
+			    )
+			VAR Suspects =
+			    DISTINCT (
+			        UNION (
+			            SELECTCOLUMNS ( FILTER ( NATURALLEFTOUTERJOIN ( Cal, Pas ), ABS ( [s1] - [s2] ) > 1 || ABS ( [w1] - [w2] ) > 1 ), "cpt", [cpt] ),
+			            SELECTCOLUMNS ( FILTER ( NATURALLEFTOUTERJOIN ( Pas, Cal ), ISBLANK ( [s1] ) && ABS ( [s2] ) > 1 ), "cpt", [cpt] )
+			        )
+			    )
+			VAR Tickets =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( Bkdar, Bkdar[ncpm], Bkdar[annee], Bkdar[mois] ), "@n", CALCULATE ( SUM ( Bkdar[netc] ) ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[netc] <> 0,
+			                         TREATAS ( Suspects, Bkdar[ncpm] ) ),
+			        "cpt", Bkdar[ncpm] & "", "dat", EOMONTH ( DATE ( Bkdar[annee], Bkdar[mois], 1 ), 0 ), "calcule", [@n]
+			    )
+			VAR Ecritures0 =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( SUMMARIZE ( bkhis, bkhis[ncp], bkhis[dco] ), "@m", CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "D" ) - CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "C" ) + 0 ),
+			            bkhis[ope] IN { "AGI", "ICR" },
+			            bkhis[dco] >= DATE ( YEAR ( DebutPeriode ), MONTH ( DebutPeriode ), 1 ), bkhis[dco] <= EOMONTH ( FinPeriode, 0 ),
+			            KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), TREATAS ( Suspects, bkhis[ncp] )
+			        ),
+			        "cpt", bkhis[ncp] & "", "dat", EOMONTH ( bkhis[dco], 0 ), "passe0", [@m]
+			    )
+			VAR Ecritures = GROUPBY ( Ecritures0, [cpt], [dat], "passe", SUMX ( CURRENTGROUP (), [passe0] ) )
+			VAR TE = NATURALLEFTOUTERJOIN ( Tickets, Ecritures )
+			VAR ET = FILTER ( NATURALLEFTOUTERJOIN ( Ecritures, Tickets ), ISBLANK ( [calcule] ) && ABS ( [passe] ) > 1 )
+			VAR Ecarts = FILTER ( TE, ABS ( [calcule] - [passe] ) > 1 )
+			RETURN SUMX ( Ecarts, [calcule] - [passe] ) - SUMX ( ET, [passe] )
+		formatString: #,0
+		displayFolder: Rapprochement
+		lineageTag: a3c13a43-5431-4346-b9a2-6c83cc03f1b6
+
+	/// Arrêtés avec un net non nul pour lesquels aucune écriture d'arrêté n'a été passée.
+	measure 'M5-05 Nb arrêtés jamais comptabilisés' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Cal =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( VALUES ( Bkdar[ncpm] ), "@s", CALCULATE ( SUM ( Bkdar[netc] ) ), "@w", CALCULATE ( SUMX ( Bkdar, Bkdar[netc] * ( Bkdar[annee] * 12 + Bkdar[mois] ) ) ) ),
+			            KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[netc] <> 0 ),
+			        "cpt", Bkdar[ncpm] & "", "s1", [@s], "w1", [@w]
+			    )
+			VAR Pas =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( VALUES ( bkhis[ncp] ),
+			                "@s", CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "D" ) - CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "C" ) + 0,
+			                "@w", CALCULATE ( SUMX ( bkhis, IF ( bkhis[sen] = "D", 1, -1 ) * bkhis[mon] * ( YEAR ( bkhis[dco] ) * 12 + MONTH ( bkhis[dco] ) ) ) ) + 0 ),
+			            bkhis[ope] IN { "AGI", "ICR" },
+			            bkhis[dco] >= DATE ( YEAR ( DebutPeriode ), MONTH ( DebutPeriode ), 1 ), bkhis[dco] <= EOMONTH ( FinPeriode, 0 ),
+			            KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ) ),
+			        "cpt", bkhis[ncp] & "", "s2", [@s], "w2", [@w]
+			    )
+			VAR Suspects =
+			    DISTINCT (
+			        UNION (
+			            SELECTCOLUMNS ( FILTER ( NATURALLEFTOUTERJOIN ( Cal, Pas ), ABS ( [s1] - [s2] ) > 1 || ABS ( [w1] - [w2] ) > 1 ), "cpt", [cpt] ),
+			            SELECTCOLUMNS ( FILTER ( NATURALLEFTOUTERJOIN ( Pas, Cal ), ISBLANK ( [s1] ) && ABS ( [s2] ) > 1 ), "cpt", [cpt] )
+			        )
+			    )
+			VAR Tickets =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( Bkdar, Bkdar[ncpm], Bkdar[annee], Bkdar[mois] ), "@n", CALCULATE ( SUM ( Bkdar[netc] ) ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[netc] <> 0,
+			                         TREATAS ( Suspects, Bkdar[ncpm] ) ),
+			        "cpt", Bkdar[ncpm] & "", "dat", EOMONTH ( DATE ( Bkdar[annee], Bkdar[mois], 1 ), 0 ), "calcule", [@n]
+			    )
+			VAR Ecritures0 =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( SUMMARIZE ( bkhis, bkhis[ncp], bkhis[dco] ), "@m", CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "D" ) - CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "C" ) + 0 ),
+			            bkhis[ope] IN { "AGI", "ICR" },
+			            bkhis[dco] >= DATE ( YEAR ( DebutPeriode ), MONTH ( DebutPeriode ), 1 ), bkhis[dco] <= EOMONTH ( FinPeriode, 0 ),
+			            KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), TREATAS ( Suspects, bkhis[ncp] )
+			        ),
+			        "cpt", bkhis[ncp] & "", "dat", EOMONTH ( bkhis[dco], 0 ), "passe0", [@m]
+			    )
+			VAR Ecritures = GROUPBY ( Ecritures0, [cpt], [dat], "passe", SUMX ( CURRENTGROUP (), [passe0] ) )
+			VAR TE = NATURALLEFTOUTERJOIN ( Tickets, Ecritures )
+			VAR ET = FILTER ( NATURALLEFTOUTERJOIN ( Ecritures, Tickets ), ISBLANK ( [calcule] ) && ABS ( [passe] ) > 1 )
+			VAR Ecarts = FILTER ( TE, ABS ( [calcule] - [passe] ) > 1 )
+			RETURN COUNTROWS ( FILTER ( TE, ISBLANK ( [passe] ) ) ) + 0
+		formatString: #,0
+		displayFolder: Rapprochement
+		lineageTag: 09953a23-b976-4fb1-9308-0a8f9cc1b2f3
+
+	measure 'M5-05 Montant jamais comptabilisé' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Cal =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( VALUES ( Bkdar[ncpm] ), "@s", CALCULATE ( SUM ( Bkdar[netc] ) ), "@w", CALCULATE ( SUMX ( Bkdar, Bkdar[netc] * ( Bkdar[annee] * 12 + Bkdar[mois] ) ) ) ),
+			            KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[netc] <> 0 ),
+			        "cpt", Bkdar[ncpm] & "", "s1", [@s], "w1", [@w]
+			    )
+			VAR Pas =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( VALUES ( bkhis[ncp] ),
+			                "@s", CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "D" ) - CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "C" ) + 0,
+			                "@w", CALCULATE ( SUMX ( bkhis, IF ( bkhis[sen] = "D", 1, -1 ) * bkhis[mon] * ( YEAR ( bkhis[dco] ) * 12 + MONTH ( bkhis[dco] ) ) ) ) + 0 ),
+			            bkhis[ope] IN { "AGI", "ICR" },
+			            bkhis[dco] >= DATE ( YEAR ( DebutPeriode ), MONTH ( DebutPeriode ), 1 ), bkhis[dco] <= EOMONTH ( FinPeriode, 0 ),
+			            KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ) ),
+			        "cpt", bkhis[ncp] & "", "s2", [@s], "w2", [@w]
+			    )
+			VAR Suspects =
+			    DISTINCT (
+			        UNION (
+			            SELECTCOLUMNS ( FILTER ( NATURALLEFTOUTERJOIN ( Cal, Pas ), ABS ( [s1] - [s2] ) > 1 || ABS ( [w1] - [w2] ) > 1 ), "cpt", [cpt] ),
+			            SELECTCOLUMNS ( FILTER ( NATURALLEFTOUTERJOIN ( Pas, Cal ), ISBLANK ( [s1] ) && ABS ( [s2] ) > 1 ), "cpt", [cpt] )
+			        )
+			    )
+			VAR Tickets =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( Bkdar, Bkdar[ncpm], Bkdar[annee], Bkdar[mois] ), "@n", CALCULATE ( SUM ( Bkdar[netc] ) ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[netc] <> 0,
+			                         TREATAS ( Suspects, Bkdar[ncpm] ) ),
+			        "cpt", Bkdar[ncpm] & "", "dat", EOMONTH ( DATE ( Bkdar[annee], Bkdar[mois], 1 ), 0 ), "calcule", [@n]
+			    )
+			VAR Ecritures0 =
+			    SELECTCOLUMNS (
+			        CALCULATETABLE (
+			            ADDCOLUMNS ( SUMMARIZE ( bkhis, bkhis[ncp], bkhis[dco] ), "@m", CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "D" ) - CALCULATE ( SUM ( bkhis[mon] ), bkhis[sen] = "C" ) + 0 ),
+			            bkhis[ope] IN { "AGI", "ICR" },
+			            bkhis[dco] >= DATE ( YEAR ( DebutPeriode ), MONTH ( DebutPeriode ), 1 ), bkhis[dco] <= EOMONTH ( FinPeriode, 0 ),
+			            KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), TREATAS ( Suspects, bkhis[ncp] )
+			        ),
+			        "cpt", bkhis[ncp] & "", "dat", EOMONTH ( bkhis[dco], 0 ), "passe0", [@m]
+			    )
+			VAR Ecritures = GROUPBY ( Ecritures0, [cpt], [dat], "passe", SUMX ( CURRENTGROUP (), [passe0] ) )
+			VAR TE = NATURALLEFTOUTERJOIN ( Tickets, Ecritures )
+			VAR ET = FILTER ( NATURALLEFTOUTERJOIN ( Ecritures, Tickets ), ISBLANK ( [calcule] ) && ABS ( [passe] ) > 1 )
+			VAR Ecarts = FILTER ( TE, ABS ( [calcule] - [passe] ) > 1 )
+			RETURN SUMX ( FILTER ( TE, ISBLANK ( [passe] ) ), ABS ( [calcule] ) )
+		formatString: #,0
+		displayFolder: Rapprochement
+		lineageTag: 48ad4454-4e0a-4fe4-a4a5-31652d6a39be
+
+	/// Mois × chapitre × nature de produit où les produits d'arrêtés diffèrent de plus de 10 FCFA de la balance comptable.
+	measure 'M5-06 Nb écarts produits / comptabilité' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Cellules = CALCULATETABLE ( SUMMARIZE ( Bkdar, Bkdar[annee], Bkdar[mois], Bkdar[cha] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } )
+			VAR Comparaison =
+			    GENERATE (
+			        Cellules,
+			        VAR a = Bkdar[annee]
+			        VAR m = Bkdar[mois]
+			        VAR h = Bkdar[cha]
+			        RETURN
+			            UNION ( ROW ( "poste", "INTERETS", "arrete", CALCULATE ( SUM ( Bkdar[bidb] ) + SUM ( Bkdar[bidba] ) - SUM ( Bkdar[ridb] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[cha] = h, Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0, "compta", CALCULATE ( SUM ( ext_balance[montant] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[cha] = h, ext_balance[poste] = "INTERETS", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0 ),
+			                ROW ( "poste", "COM_DECOUVERT", "arrete", CALCULATE ( SUM ( Bkdar[cdec] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[cha] = h, Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0, "compta", CALCULATE ( SUM ( ext_balance[montant] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[cha] = h, ext_balance[poste] = "COM_DECOUVERT", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0 ),
+			                ROW ( "poste", "COM_MOUVEMENT", "arrete", CALCULATE ( SUM ( Bkdar[cmdi] ) + SUM ( Bkdar[cmds] ) - SUM ( Bkdar[rimvt] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[cha] = h, Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0, "compta", CALCULATE ( SUM ( ext_balance[montant] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[cha] = h, ext_balance[poste] = "COM_MOUVEMENT", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0 ),
+			                ROW ( "poste", "FRAIS_FIXES", "arrete", CALCULATE ( SUM ( Bkdar[mfix] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[cha] = h, Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0, "compta", CALCULATE ( SUM ( ext_balance[montant] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[cha] = h, ext_balance[poste] = "FRAIS_FIXES", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0 ) )
+			    )
+			VAR Ecarts = FILTER ( Comparaison, ABS ( [arrete] - [compta] ) > 10 )
+			RETURN COUNTROWS ( Ecarts ) + 0
+		formatString: #,0
+		displayFolder: Comptabilité
+		lineageTag: 204de56d-ae39-46f7-82d3-d5848f507a80
+
+	measure 'M5-06 Écart produits / comptabilité' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Cellules = CALCULATETABLE ( SUMMARIZE ( Bkdar, Bkdar[annee], Bkdar[mois], Bkdar[cha] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } )
+			VAR Comparaison =
+			    GENERATE (
+			        Cellules,
+			        VAR a = Bkdar[annee]
+			        VAR m = Bkdar[mois]
+			        VAR h = Bkdar[cha]
+			        RETURN
+			            UNION ( ROW ( "poste", "INTERETS", "arrete", CALCULATE ( SUM ( Bkdar[bidb] ) + SUM ( Bkdar[bidba] ) - SUM ( Bkdar[ridb] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[cha] = h, Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0, "compta", CALCULATE ( SUM ( ext_balance[montant] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[cha] = h, ext_balance[poste] = "INTERETS", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0 ),
+			                ROW ( "poste", "COM_DECOUVERT", "arrete", CALCULATE ( SUM ( Bkdar[cdec] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[cha] = h, Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0, "compta", CALCULATE ( SUM ( ext_balance[montant] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[cha] = h, ext_balance[poste] = "COM_DECOUVERT", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0 ),
+			                ROW ( "poste", "COM_MOUVEMENT", "arrete", CALCULATE ( SUM ( Bkdar[cmdi] ) + SUM ( Bkdar[cmds] ) - SUM ( Bkdar[rimvt] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[cha] = h, Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0, "compta", CALCULATE ( SUM ( ext_balance[montant] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[cha] = h, ext_balance[poste] = "COM_MOUVEMENT", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0 ),
+			                ROW ( "poste", "FRAIS_FIXES", "arrete", CALCULATE ( SUM ( Bkdar[mfix] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[cha] = h, Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0, "compta", CALCULATE ( SUM ( ext_balance[montant] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[cha] = h, ext_balance[poste] = "FRAIS_FIXES", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0 ) )
+			    )
+			VAR Ecarts = FILTER ( Comparaison, ABS ( [arrete] - [compta] ) > 10 )
+			RETURN SUMX ( Ecarts, ABS ( [arrete] - [compta] ) )
+		formatString: #,0
+		displayFolder: Comptabilité
+		lineageTag: 17be6529-7f73-4401-a117-73b9cc5cecf8
+
+	/// Mois où la TVA facturée par les arrêtés diffère de plus de 20 FCFA de la TVA déclarée.
+	measure 'M5-07 Nb mois de TVA non concordante' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR MoisT = CALCULATETABLE ( SUMMARIZE ( Bkdar, Bkdar[annee], Bkdar[mois] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } )
+			VAR Comp =
+			    ADDCOLUMNS (
+			        MoisT,
+			        "@arrete", VAR a = Bkdar[annee] VAR m = Bkdar[mois] RETURN CALCULATE ( SUM ( Bkdar[midb] ) + SUM ( Bkdar[txdec] ) + SUM ( Bkdar[mcmvt] ) + SUM ( Bkdar[mffix] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0,
+			        "@declare", VAR a = Bkdar[annee] VAR m = Bkdar[mois] RETURN CALCULATE ( SUM ( ext_balance[declare] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[poste] = "TVA", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+			    )
+			VAR Ecarts = FILTER ( Comp, ABS ( [@arrete] - [@declare] ) > 20 )
+			RETURN COUNTROWS ( Ecarts ) + 0
+		formatString: #,0
+		displayFolder: Fiscalité
+		lineageTag: 6c7d2e1a-23fa-4b55-b961-d0dc2bbb0205
+
+	measure 'M5-07 Écart de TVA' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR MoisT = CALCULATETABLE ( SUMMARIZE ( Bkdar, Bkdar[annee], Bkdar[mois] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } )
+			VAR Comp =
+			    ADDCOLUMNS (
+			        MoisT,
+			        "@arrete", VAR a = Bkdar[annee] VAR m = Bkdar[mois] RETURN CALCULATE ( SUM ( Bkdar[midb] ) + SUM ( Bkdar[txdec] ) + SUM ( Bkdar[mcmvt] ) + SUM ( Bkdar[mffix] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0,
+			        "@declare", VAR a = Bkdar[annee] VAR m = Bkdar[mois] RETURN CALCULATE ( SUM ( ext_balance[declare] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[poste] = "TVA", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+			    )
+			VAR Ecarts = FILTER ( Comp, ABS ( [@arrete] - [@declare] ) > 20 )
+			RETURN SUMX ( Ecarts, [@arrete] - [@declare] )
+		formatString: #,0
+		displayFolder: Fiscalité
+		lineageTag: b0fee2e4-6776-442c-812f-fcb90ded9a77
+
+	measure 'M5-07 TVA déclarée' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR MoisT = CALCULATETABLE ( SUMMARIZE ( Bkdar, Bkdar[annee], Bkdar[mois] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } )
+			VAR Comp =
+			    ADDCOLUMNS (
+			        MoisT,
+			        "@arrete", VAR a = Bkdar[annee] VAR m = Bkdar[mois] RETURN CALCULATE ( SUM ( Bkdar[midb] ) + SUM ( Bkdar[txdec] ) + SUM ( Bkdar[mcmvt] ) + SUM ( Bkdar[mffix] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0,
+			        "@declare", VAR a = Bkdar[annee] VAR m = Bkdar[mois] RETURN CALCULATE ( SUM ( ext_balance[declare] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[poste] = "TVA", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+			    )
+			VAR Ecarts = FILTER ( Comp, ABS ( [@arrete] - [@declare] ) > 20 )
+			RETURN SUMX ( Comp, [@declare] )
+		formatString: #,0
+		displayFolder: Fiscalité
+		lineageTag: dfa9103f-0833-4aea-8926-844d274ad709
+
+	/// Mois où l'impôt retenu sur les intérêts créditeurs diffère de plus de 20 FCFA de la retenue déclarée à l'État.
+	measure 'M5-08 Nb mois de retenue non concordante' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR MoisT = CALCULATETABLE ( SUMMARIZE ( Bkdar, Bkdar[annee], Bkdar[mois] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } )
+			VAR Comp =
+			    ADDCOLUMNS (
+			        MoisT,
+			        "@arrete", VAR a = Bkdar[annee] VAR m = Bkdar[mois] RETURN CALCULATE ( SUM ( Bkdar[micr] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0,
+			        "@declare", VAR a = Bkdar[annee] VAR m = Bkdar[mois] RETURN CALCULATE ( SUM ( ext_balance[declare] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[poste] = "IRCM", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+			    )
+			VAR Ecarts = FILTER ( Comp, ABS ( [@arrete] - [@declare] ) > 20 )
+			RETURN COUNTROWS ( Ecarts ) + 0
+		formatString: #,0
+		displayFolder: Fiscalité
+		lineageTag: 211609fa-e94a-44a0-9249-3a5a7dc9523c
+
+	measure 'M5-08 Écart de retenue' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR MoisT = CALCULATETABLE ( SUMMARIZE ( Bkdar, Bkdar[annee], Bkdar[mois] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } )
+			VAR Comp =
+			    ADDCOLUMNS (
+			        MoisT,
+			        "@arrete", VAR a = Bkdar[annee] VAR m = Bkdar[mois] RETURN CALCULATE ( SUM ( Bkdar[micr] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0,
+			        "@declare", VAR a = Bkdar[annee] VAR m = Bkdar[mois] RETURN CALCULATE ( SUM ( ext_balance[declare] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[poste] = "IRCM", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+			    )
+			VAR Ecarts = FILTER ( Comp, ABS ( [@arrete] - [@declare] ) > 20 )
+			RETURN SUMX ( Ecarts, [@arrete] - [@declare] )
+		formatString: #,0
+		displayFolder: Fiscalité
+		lineageTag: 365bbe13-0e6e-4196-8056-b348d735b23f
+
+	measure 'M5-08 Retenue déclarée' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR MoisT = CALCULATETABLE ( SUMMARIZE ( Bkdar, Bkdar[annee], Bkdar[mois] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } )
+			VAR Comp =
+			    ADDCOLUMNS (
+			        MoisT,
+			        "@arrete", VAR a = Bkdar[annee] VAR m = Bkdar[mois] RETURN CALCULATE ( SUM ( Bkdar[micr] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } ) + 0,
+			        "@declare", VAR a = Bkdar[annee] VAR m = Bkdar[mois] RETURN CALCULATE ( SUM ( ext_balance[declare] ), ext_balance[annee] = a, ext_balance[mois] = m, ext_balance[poste] = "IRCM", KEEPFILTERS ( FILTER ( ALL ( ext_balance[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_balance[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+			    )
+			VAR Ecarts = FILTER ( Comp, ABS ( [@arrete] - [@declare] ) > 20 )
+			RETURN SUMX ( Comp, [@declare] )
+		formatString: #,0
+		displayFolder: Fiscalité
+		lineageTag: f92a483f-2976-4e8f-a432-ea6e15216304
+
+	measure 'M5 TVA facturée' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( SUM ( Bkdar[midb] ) + SUM ( Bkdar[txdec] ) + SUM ( Bkdar[mcmvt] ) + SUM ( Bkdar[mffix] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "N", Bkdar[sar] = "O", NOT Bkdar[typa] IN { "U", "V", "W" } )
+		formatString: #,0
+		displayFolder: Fiscalité
+		lineageTag: d4c3a4b7-9c99-4fb3-8921-86443a30c7c0
+
+	/// Tickets dont les agios sont réservés alors que le compte n'est pas en créances en souffrance : revenus retirés du résultat sans raison.
+	measure 'M5-09 Nb tickets réservés sur chapitre sain' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( COUNTROWS ( Bkdar ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "O", KEEPFILTERS ( FILTER ( ALL ( Bkdar[cha] ), LEFT ( Bkdar[cha], 2 ) <> "34" ) ) ) + 0
+		formatString: #,0 \t\i\c\k\e\t\s
+		displayFolder: Créances en souffrance
+		lineageTag: cb91e3b5-61b6-451f-bf07-babe93023862
+
+	measure 'M5-09 Agios réservés sur chapitre sain' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( SUM ( Bkdar[netc] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[agr] = "O", KEEPFILTERS ( FILTER ( ALL ( Bkdar[cha] ), LEFT ( Bkdar[cha], 2 ) <> "34" ) ) )
+		formatString: #,0
+		displayFolder: Créances en souffrance
+		lineageTag: 886d52a4-7cef-4ab9-97a0-d8975f4195c3
+
+	/// Tickets de comptes en créances en souffrance dont les agios vont en produits au lieu d'être réservés.
+	measure 'M5-10 Nb tickets en souffrance avec agios en produits' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( COUNTROWS ( Bkdar ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[cha] ), LEFT ( Bkdar[cha], 2 ) = "34" ) ), Bkdar[agr] = "N", Bkdar[netc] > 0 ) + 0
+		formatString: #,0
+		displayFolder: Créances en souffrance
+		lineageTag: f5b8db3f-e7b7-4863-9098-8f4fcfb557c8
+
+	measure 'M5-10 Nb comptes en souffrance avec agios en produits' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( DISTINCTCOUNT ( Bkdar[ncp] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[cha] ), LEFT ( Bkdar[cha], 2 ) = "34" ) ), Bkdar[agr] = "N", Bkdar[netc] > 0 ) + 0
+		formatString: #,0
+		displayFolder: Créances en souffrance
+		lineageTag: 5352507b-4819-4c70-bf62-136565f623ed
+
+	/// Agios à reclasser en agios réservés : ils gonflent le résultat alors qu'ils ne seront sans doute jamais encaissés.
+	measure 'M5-10 Agios en produits sur créances en souffrance' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( SUM ( Bkdar[netc] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[cha] ), LEFT ( Bkdar[cha], 2 ) = "34" ) ), Bkdar[agr] = "N", Bkdar[netc] > 0 )
+		formatString: #,0
+		displayFolder: Créances en souffrance
+		lineageTag: 09a0fbe4-db1e-4ff6-85a8-cef686868d12
+
+	/// Tickets de comptes au contentieux encore soumis à l'arrêté normal, ou dont les agios vont en produits.
+	measure 'M5-11 Nb tickets contentieux arrêtés normalement' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Ctx = CALCULATETABLE ( VALUES ( Bkcom[ncp] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), Bkcom[ctx] = "O" )
+			VAR CtxArr = CALCULATETABLE ( VALUES ( Bkcom[ncp] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), Bkcom[ctx] = "O", Bkcom[arr] = "O" )
+			RETURN CALCULATE ( COUNTROWS ( FILTER ( Bkdar, Bkdar[agr] = "N" || Bkdar[ncp] IN CtxArr ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), TREATAS ( Ctx, Bkdar[ncp] ) ) + 0
+		formatString: #,0 \t\i\c\k\e\t\s
+		displayFolder: Créances en souffrance
+		lineageTag: e1ef6fc6-b3e6-4421-a1eb-e3435ad5ff21
+
+	/// Agios réservés repris en produits sur un compte qui n'a reçu aucun versement ni virement avant la reprise.
+	measure 'M5-12 Nb reprises sans encaissement' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Reprises = CALCULATETABLE ( SUMMARIZE ( Bkeve, Bkeve[ncpe], Bkeve[dco] ), Bkeve[ope] = "REP", Bkeve[dco] >= DebutPeriode, Bkeve[dco] <= FinPeriode,
+			                                KEEPFILTERS ( FILTER ( ALL ( Bkeve[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkeve[age] IN VALUES ( Agences[cacc] ) ) ) ) )
+			VAR Credits = CALCULATETABLE ( SUMMARIZE ( Bkeve, Bkeve[ncp2], Bkeve[dco] ), REMOVEFILTERS ( Bkeve ), Bkeve[ope] IN { "VES", "VIR", "MOR" }, Bkeve[ncp2] <> "" )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Reprises,
+			            VAR n = Bkeve[ncpe]
+			            VAR d = Bkeve[dco]
+			            RETURN ISEMPTY ( FILTER ( Credits, Bkeve[ncp2] = n && Bkeve[dco] <= d ) )
+			        )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Créances en souffrance
+		lineageTag: 51329326-7f51-4932-af60-fa7e27408e76
+
+	/// Tickets avec un net non nul sur des dépôts à terme, qui n'ont pas à recevoir les agios des comptes à vue.
+	measure 'M5-13 Nb arrêtés hors comptes à vue' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( COUNTROWS ( Bkdar ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[cha] ), LEFT ( Bkdar[cha], 3 ) = "374" ) ), Bkdar[netc] <> 0 ) + 0
+		formatString: #,0
+		displayFolder: Anomalies
+		lineageTag: 7084f279-ff61-4bb7-8235-05e56b6f44ca
+
+	/// Tickets de comptes fusionnés portant leur propre net, alors que les agios d'une fusion sont portés par le compte maître.
+	measure 'M5-14 Nb comptes fusionnés avec un net propre' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( COUNTROWS ( Bkdar ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), Bkdar[typa] IN { "U", "V", "W" }, Bkdar[netc] <> 0 ) + 0
+		formatString: #,0
+		displayFolder: Anomalies
+		lineageTag: d638f35b-ebed-4ecd-855b-72502aa5fc85
+
+	/// Comptes dont les agios sont prélevés sur le compte d'un autre client, hors fusion connue.
+	measure 'M5-15 Nb comptes prélevés chez un autre client' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Fusion = UNION ( SELECTCOLUMNS ( ALL ( Bkfusd[ncp] ), "n", Bkfusd[ncp] ), SELECTCOLUMNS ( ALL ( Bkfus[ncp] ), "n", Bkfus[ncp] ) )
+			VAR Paires = FILTER ( CALCULATETABLE ( SUMMARIZE ( Bkdar, Bkdar[ncp], Bkdar[ncpm] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ) ), Bkdar[ncpm] <> Bkdar[ncp] && NOT Bkdar[ncp] IN Fusion )
+			VAR Autres =
+			    FILTER (
+			        Paires,
+			        VAR n = Bkdar[ncp]
+			        VAR p = Bkdar[ncpm]
+			        RETURN CALCULATE ( MAX ( Bkcom[cli] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), Bkcom[ncp] = n ) <> CALCULATE ( MAX ( Bkcom[cli] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), Bkcom[ncp] = p )
+			    )
+			RETURN COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( Autres, "n", Bkdar[ncp] ) ) ) + 0
+		formatString: #,0
+		displayFolder: Anomalies
+		lineageTag: 4987b185-f802-4b24-a503-509b6da47752
+
+	/// Tickets recalculés ou remis à zéro après le premier calcul.
+	measure 'M5-16 Nb arrêtés recalculés' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( COUNTROWS ( Bkdar ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), FILTER ( ALL ( Bkdar[recalc], Bkdar[raz] ), Bkdar[recalc] = "O" || Bkdar[raz] = "O" ) ) + 0
+		formatString: #,0
+		displayFolder: Anomalies
+		lineageTag: 9b3fa838-a237-4407-8058-67c4c1034c93
+
+	measure 'M5-16 Nb comptes recalculés' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( DISTINCTCOUNT ( Bkdar[ncp] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), FILTER ( ALL ( Bkdar[recalc], Bkdar[raz] ), Bkdar[recalc] = "O" || Bkdar[raz] = "O" ) ) + 0
+		formatString: #,0
+		displayFolder: Anomalies
+		lineageTag: d729d2ef-b61d-4d49-8f87-b765125130df
+
+	/// Écritures d'extourne qui annulent des agios déjà prélevés.
+	measure 'M5-17 Nb extournes d''agios' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( COUNTROWS ( bkhis ), bkhis[ope] = "EXT", bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+		formatString: #,0
+		displayFolder: Extournes
+		lineageTag: bd109700-05c9-4314-8390-c850f0f0f6d2
+
+	/// Agios rendus aux clients par extourne : chacun doit reposer sur une réclamation ou une décision.
+	measure 'M5-17 Montant des extournes' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( SUM ( bkhis[mon] ), bkhis[ope] = "EXT", bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ) )
+		formatString: #,0
+		displayFolder: Extournes
+		lineageTag: a3fc1e1b-67c3-430b-8764-8c0ccf87e559
+
+	measure 'M5-17 Nb clients bénéficiaires d''extournes' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Cpt = CALCULATETABLE ( VALUES ( bkhis[ncp] ), bkhis[ope] = "EXT", bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ) )
+			RETURN CALCULATE ( DISTINCTCOUNT ( Bkcom[cli] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), TREATAS ( Cpt, Bkcom[ncp] ) ) + 0
+		formatString: #,0
+		displayFolder: Extournes
+		lineageTag: 566923cf-9d76-4d70-85a1-16fe9ff40f81
+
+	measure 'M5-17 Nb utilisateurs auteurs d''extournes' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN CALCULATE ( DISTINCTCOUNT ( bkhis[uti] ), bkhis[ope] = "EXT", bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+		formatString: #,0
+		displayFolder: Extournes
+		lineageTag: 26d34ce1-10d0-4593-b16d-6c5f6c4e16e1
+
+	measure 'M5-17 Premier auteur d''extournes' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR U = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( bkhis[uti] ), "@n", CALCULATE ( COUNTROWS ( bkhis ) ) ), bkhis[ope] = "EXT", bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ) )
+			VAR Maxi = MAXX ( U, [@n] )
+			RETURN IF ( Maxi > 0, CONCATENATEX ( FILTER ( U, [@n] = Maxi ), bkhis[uti], ", " ) & " (" & Maxi & ")" )
+		displayFolder: Extournes
+		lineageTag: b7e90eef-7277-4af9-b392-394e778b94e0
+
+	/// Tickets avec des agios ou des frais facturés après le mois de fermeture du compte.
+	measure 'M5-18 Nb arrêtés après fermeture' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Mois = CALCULATETABLE ( SUMMARIZE ( Bkdar, Bkdar[annee], Bkdar[mois] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ) )
+			RETURN
+			    SUMX (
+			        Mois,
+			        VAR a = Bkdar[annee]
+			        VAR m = Bkdar[mois]
+			        VAR Fermes = CALCULATETABLE ( VALUES ( Bkcom[ncp] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), Bkcom[cfe] = "O", Bkcom[dfe] < DATE ( a, m, 1 ) )
+			        RETURN CALCULATE ( COUNTROWS ( Bkdar ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, Bkdar[netc] <> 0,
+			                           KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ), TREATAS ( Fermes, Bkdar[ncp] ) )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Clôtures
+		lineageTag: 8fed2ee4-718a-4830-9286-0ee15ce39f59
+
+	/// Comptes fermés dans le mois, débiteurs avant la fermeture, sans arrêté le mois de la clôture.
+	measure 'M5-19 Nb clôtures sans arrêté' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN
+			    SUMX (
+			        CALCULATETABLE ( SUMMARIZE ( Bkdar, Bkdar[annee], Bkdar[mois] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ) ),
+			        VAR a = Bkdar[annee]
+			        VAR m = Bkdar[mois]
+			        VAR d1 = DATE ( a, m, 1 )
+			        VAR d2 = EOMONTH ( d1, 0 )
+			        VAR Fermes = CALCULATETABLE ( VALUES ( Bkcom[ncp] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), Bkcom[cfe] = "O", Bkcom[dfe] >= d1, Bkcom[dfe] <= d2, Bkcom[arr] IN { "O", "R" },
+			                                      KEEPFILTERS ( FILTER ( ALL ( Bkcom[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkcom[age] IN VALUES ( Agences[cacc] ) ) ) ) )
+			        VAR Debiteurs = CALCULATETABLE ( VALUES ( Bksld[ncp] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), REMOVEFILTERS ( Bksld ), Bksld[sde] < 0, Bksld[dco] <= d2, TREATAS ( Fermes, Bksld[ncp] ) )
+			        VAR Arretes = CALCULATETABLE ( VALUES ( Bkdar[ncp] ), REMOVEFILTERS ( Bkdar ), Bkdar[annee] = a, Bkdar[mois] = m, TREATAS ( Debiteurs, Bkdar[ncp] ) )
+			        RETURN COUNTROWS ( EXCEPT ( Debiteurs, Arretes ) )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Clôtures
+		lineageTag: 3e6b610e-2e93-46b8-9f90-9365674af43f
+
+	/// Évolution des produits d'arrêtés par rapport à la même période de l'exercice précédent.
+	measure 'M5-20 Évolution des produits vs N-1' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Valide = ISFILTERED ( 'Calendrier' ) && EDATE ( Mn, -12 ) >= CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Ag =
+			    ADDCOLUMNS (
+			        CALCULATETABLE ( VALUES ( Agences[cacc] ), Agences[cacc] <> "00099" ),
+			        "@cur", [M5 Produits d'arrêtés],
+			        "@prev", CALCULATE ( [M5 Produits d'arrêtés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) )
+			    )
+			VAR Prec = SUMX ( Ag, [@prev] )
+			RETURN IF ( Valide && NOT ISBLANK ( Prec ) && Prec <> 0, DIVIDE ( SUMX ( Ag, [@cur] ), Prec ) - 1 )
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: Produits
+		lineageTag: 6ac8020f-aa8c-4260-bf35-4d23326f2638
+
+	/// Agences dont les produits d'arrêtés ont baissé de plus de 20 % par rapport à la même période de l'exercice précédent.
+	measure 'M5-20 Nb agences en forte baisse' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Valide = ISFILTERED ( 'Calendrier' ) && EDATE ( Mn, -12 ) >= CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Ag =
+			    ADDCOLUMNS (
+			        CALCULATETABLE ( VALUES ( Agences[cacc] ), Agences[cacc] <> "00099" ),
+			        "@cur", [M5 Produits d'arrêtés],
+			        "@prev", CALCULATE ( [M5 Produits d'arrêtés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) )
+			    )
+			RETURN IF ( Valide, COUNTROWS ( FILTER ( Ag, [@prev] > 0 && [@cur] < 0.8 * [@prev] ) ) + 0 )
+		formatString: #,0
+		displayFolder: Produits
+		lineageTag: a8d6a6fd-0208-4068-8d62-c9ea66a7bc9e
+
+	measure 'M5-20 Agence la plus en baisse' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Valide = ISFILTERED ( 'Calendrier' ) && EDATE ( Mn, -12 ) >= CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Ag =
+			    ADDCOLUMNS (
+			        CALCULATETABLE ( VALUES ( Agences[cacc] ), Agences[cacc] <> "00099" ),
+			        "@cur", [M5 Produits d'arrêtés],
+			        "@prev", CALCULATE ( [M5 Produits d'arrêtés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) )
+			    )
+			VAR Evo = FILTER ( ADDCOLUMNS ( Ag, "@e", DIVIDE ( [@cur], [@prev] ) - 1 ), [@prev] > 0 )
+			VAR Pire = TOPN ( 1, Evo, [@e], ASC )
+			VAR c = MAXX ( Pire, Agences[cacc] )
+			RETURN IF ( Valide && NOT ISBLANK ( c ), LOOKUPVALUE ( Agences[lib1], Agences[cacc], c ) & " : " & FORMAT ( MAXX ( Pire, [@e] ), "+0 %;-0 %" ) )
+		displayFolder: Produits
+		lineageTag: da6bfe25-c2e0-4272-bef5-529bee223a7a
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M5 Net à comptabiliser (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M5 Net à comptabiliser], 655.957 ), [M5 Net à comptabiliser] )
+		displayFolder: Montants (devise)
+		lineageTag: 2b5bdc94-d557-4ba5-b806-0bc82cd22bb8
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M5 Produits d''arrêtés (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M5 Produits d'arrêtés], 655.957 ), [M5 Produits d'arrêtés] )
+		displayFolder: Montants (devise)
+		lineageTag: b700c60d-9702-49a1-90ba-d2f8d71c7dae
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M5 Produits en comptabilité (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M5 Produits en comptabilité], 655.957 ), [M5 Produits en comptabilité] )
+		displayFolder: Montants (devise)
+		lineageTag: 4beccbdc-223c-4d50-b7b2-68ac7003ccae
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M5-04 Écart tickets / écritures (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M5-04 Écart tickets / écritures], 655.957 ), [M5-04 Écart tickets / écritures] )
+		displayFolder: Montants (devise)
+		lineageTag: 19a15d50-2eac-435e-912b-21bae07fd902
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M5-05 Montant jamais comptabilisé (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M5-05 Montant jamais comptabilisé], 655.957 ), [M5-05 Montant jamais comptabilisé] )
+		displayFolder: Montants (devise)
+		lineageTag: 6133edec-714d-4a4f-a10f-c4a982208d60
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M5-06 Écart produits / comptabilité (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M5-06 Écart produits / comptabilité], 655.957 ), [M5-06 Écart produits / comptabilité] )
+		displayFolder: Montants (devise)
+		lineageTag: 72160716-49c7-4667-95f5-8570e6bd3d49
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M5-07 Écart de TVA (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M5-07 Écart de TVA], 655.957 ), [M5-07 Écart de TVA] )
+		displayFolder: Montants (devise)
+		lineageTag: 289d74af-9b50-4b36-abf5-be67b48d8429
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M5-07 TVA déclarée (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M5-07 TVA déclarée], 655.957 ), [M5-07 TVA déclarée] )
+		displayFolder: Montants (devise)
+		lineageTag: 89066e08-4797-40d5-843b-31c2ba7ce0c6
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M5 TVA facturée (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M5 TVA facturée], 655.957 ), [M5 TVA facturée] )
+		displayFolder: Montants (devise)
+		lineageTag: 95d3dd30-56d0-4d6f-b997-af5c28764e76
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M5-08 Écart de retenue (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M5-08 Écart de retenue], 655.957 ), [M5-08 Écart de retenue] )
+		displayFolder: Montants (devise)
+		lineageTag: b825c583-762b-47fd-95eb-996d6867bf79
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M5-09 Agios réservés sur chapitre sain (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M5-09 Agios réservés sur chapitre sain], 655.957 ), [M5-09 Agios réservés sur chapitre sain] )
+		displayFolder: Montants (devise)
+		lineageTag: a208fb56-5d63-4c61-920a-90945df76b45
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M5-10 Agios en produits sur créances en souffrance (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M5-10 Agios en produits sur créances en souffrance], 655.957 ), [M5-10 Agios en produits sur créances en souffrance] )
+		displayFolder: Montants (devise)
+		lineageTag: c9c4243c-e0d2-4ed3-af53-52c1e6f9d99a
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M5-17 Montant des extournes (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M5-17 Montant des extournes], 655.957 ), [M5-17 Montant des extournes] )
+		displayFolder: Montants (devise)
+		lineageTag: e0ae8e60-277b-40c3-a4bd-f329ac630122
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-04 Nb tickets non rapprochés (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-04 Nb tickets non rapprochés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-04 Nb tickets non rapprochés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: cbe97da4-1797-4704-a310-d2f08c574cd5
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-04 Nb tickets non rapprochés (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-04 Nb tickets non rapprochés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-04 Nb tickets non rapprochés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 689c46d5-173b-43dc-ad27-02f611a30cea
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-04 Nb tickets non rapprochés (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-04 Nb tickets non rapprochés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-04 Nb tickets non rapprochés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 4ef31ca5-b492-4184-8370-f21ae8903716
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-04 Écart tickets / écritures (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-04 Écart tickets / écritures] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-04 Écart tickets / écritures], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 VAR _v = ABS ( Cur ) / IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", 655.957, 1 )
+			            VAR _t = SWITCH ( TRUE (),
+			                _v >= 1E9, FORMAT ( _v / 1E9, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " Md€", " Md FCFA" ),
+			                _v >= 1E6, FORMAT ( _v / 1E6, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " M€", " M FCFA" ),
+			                _v >= 1E3 && SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", FORMAT ( _v / 1E3, "#,0.0" ) & " K€",
+			                FORMAT ( _v, "#,0" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " €", " FCFA" ) )
+			            RETURN "▲ +" & _t & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 4c0ece6b-fd4b-4ce8-a28f-f2c599155d43
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-04 Écart tickets / écritures (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-04 Écart tickets / écritures] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-04 Écart tickets / écritures], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: ed5a0bc2-6cf9-479d-8eb7-e6a3ce538997
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-04 Écart tickets / écritures (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-04 Écart tickets / écritures] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-04 Écart tickets / écritures], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _w = ABS ( Prev ) / IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", 655.957, 1 )
+			VAR _u = SWITCH ( TRUE (),
+			    _w >= 1E9, FORMAT ( _w / 1E9, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " Md€", " Md FCFA" ),
+			    _w >= 1E6, FORMAT ( _w / 1E6, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " M€", " M FCFA" ),
+			    _w >= 1E3 && SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", FORMAT ( _w / 1E3, "#,0.0" ) & " K€",
+			    FORMAT ( _w, "#,0" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " €", " FCFA" ) )
+			VAR _f = _u
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 85cb5548-4f1e-423a-842d-6d502709a9e9
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-05 Nb arrêtés jamais comptabilisés (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-05 Nb arrêtés jamais comptabilisés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-05 Nb arrêtés jamais comptabilisés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 16722de8-aa35-44b2-8d68-3842bfc1eab5
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-05 Nb arrêtés jamais comptabilisés (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-05 Nb arrêtés jamais comptabilisés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-05 Nb arrêtés jamais comptabilisés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 79adf4b2-1c76-455e-ad9f-9b8ffc908402
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-05 Nb arrêtés jamais comptabilisés (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-05 Nb arrêtés jamais comptabilisés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-05 Nb arrêtés jamais comptabilisés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: c2a8b9b3-ddaa-4a70-8ca0-e0c5223bdc9b
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-02 Nb arrêtés en double (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-02 Nb arrêtés en double] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-02 Nb arrêtés en double], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 034d17be-1573-4fdb-b0ee-31033e1d6961
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-02 Nb arrêtés en double (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-02 Nb arrêtés en double] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-02 Nb arrêtés en double], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 84af02cb-e212-44de-81ff-9a3d8fcbcb3c
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-02 Nb arrêtés en double (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-02 Nb arrêtés en double] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-02 Nb arrêtés en double], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: a8c59001-941c-49a9-add2-3e440314386b
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-03 Nb tickets au total incohérent (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-03 Nb tickets au total incohérent] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-03 Nb tickets au total incohérent], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 327a2b6b-e23d-4f94-ab30-67802d1de01e
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-03 Nb tickets au total incohérent (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-03 Nb tickets au total incohérent] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-03 Nb tickets au total incohérent], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: f9f3d2ab-b6ef-41a8-902d-49e5e51eaf7f
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-03 Nb tickets au total incohérent (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-03 Nb tickets au total incohérent] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-03 Nb tickets au total incohérent], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: af7f41c7-640c-49ac-828d-2c329c9c9418
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-01 Nb comptes non arrêtés (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-01 Nb comptes non arrêtés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-01 Nb comptes non arrêtés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: ab013579-93b6-48c2-ad69-c528c68ea9d1
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-01 Nb comptes non arrêtés (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-01 Nb comptes non arrêtés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-01 Nb comptes non arrêtés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 41acdde7-c795-4b1d-824e-5bb7621af2a5
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-01 Nb comptes non arrêtés (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-01 Nb comptes non arrêtés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-01 Nb comptes non arrêtés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: ca782ad4-5ff3-4727-958e-8effe2b97545
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5 Produits d''arrêtés (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5 Produits d'arrêtés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5 Produits d'arrêtés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 VAR _v = ABS ( Cur ) / IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", 655.957, 1 )
+			            VAR _t = SWITCH ( TRUE (),
+			                _v >= 1E9, FORMAT ( _v / 1E9, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " Md€", " Md FCFA" ),
+			                _v >= 1E6, FORMAT ( _v / 1E6, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " M€", " M FCFA" ),
+			                _v >= 1E3 && SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", FORMAT ( _v / 1E3, "#,0.0" ) & " K€",
+			                FORMAT ( _v, "#,0" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " €", " FCFA" ) )
+			            RETURN "▲ +" & _t & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 93e598bb-4335-468d-80cf-6d4c99bb29fb
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5 Produits d''arrêtés (couleur N-1)' = "#475467"
+		displayFolder: Variations
+		lineageTag: 7b1f2fb2-427b-4591-a1b3-e3985dc77439
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5 Produits d''arrêtés (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5 Produits d'arrêtés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5 Produits d'arrêtés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _w = ABS ( Prev ) / IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", 655.957, 1 )
+			VAR _u = SWITCH ( TRUE (),
+			    _w >= 1E9, FORMAT ( _w / 1E9, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " Md€", " Md FCFA" ),
+			    _w >= 1E6, FORMAT ( _w / 1E6, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " M€", " M FCFA" ),
+			    _w >= 1E3 && SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", FORMAT ( _w / 1E3, "#,0.0" ) & " K€",
+			    FORMAT ( _w, "#,0" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " €", " FCFA" ) )
+			VAR _f = _u
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 2b93d05d-b58b-47b5-95bb-f484448dcc3e
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-06 Nb écarts produits / comptabilité (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-06 Nb écarts produits / comptabilité] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-06 Nb écarts produits / comptabilité], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 88fdd360-ed63-4db1-84d2-c1e46c779748
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-06 Nb écarts produits / comptabilité (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-06 Nb écarts produits / comptabilité] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-06 Nb écarts produits / comptabilité], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: a5b157ca-1733-4c96-a13b-43be791500ea
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-06 Nb écarts produits / comptabilité (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-06 Nb écarts produits / comptabilité] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-06 Nb écarts produits / comptabilité], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 4ca1ebb8-ab0f-400d-94d4-048c277342fc
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-07 Nb mois de TVA non concordante (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-07 Nb mois de TVA non concordante] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-07 Nb mois de TVA non concordante], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: d3637d6c-6b40-478d-af8a-2f5bb7538977
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-07 Nb mois de TVA non concordante (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-07 Nb mois de TVA non concordante] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-07 Nb mois de TVA non concordante], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 183d192a-f173-4316-a8a5-ec26ed0c8b88
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-07 Nb mois de TVA non concordante (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-07 Nb mois de TVA non concordante] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-07 Nb mois de TVA non concordante], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: becac41c-2239-4bde-bc82-322b1174b109
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-08 Nb mois de retenue non concordante (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-08 Nb mois de retenue non concordante] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-08 Nb mois de retenue non concordante], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: eacaa580-93b3-4f3b-a9c1-4dbada9b3f10
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-08 Nb mois de retenue non concordante (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-08 Nb mois de retenue non concordante] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-08 Nb mois de retenue non concordante], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 04adb4ef-7985-436a-b4da-5d6ccede172a
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-08 Nb mois de retenue non concordante (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-08 Nb mois de retenue non concordante] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-08 Nb mois de retenue non concordante], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: b58e6a83-fdc3-45e0-a4f5-b72a9bce93e7
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-20 Nb agences en forte baisse (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-20 Nb agences en forte baisse] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-20 Nb agences en forte baisse], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 55385f8a-9074-473c-acac-482966d59605
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-20 Nb agences en forte baisse (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-20 Nb agences en forte baisse] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-20 Nb agences en forte baisse], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 919ea56f-a98e-4eb2-9cdc-f46d22650673
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-20 Nb agences en forte baisse (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-20 Nb agences en forte baisse] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-20 Nb agences en forte baisse], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: a22aa3d0-94be-4867-9ffe-62bfae6a784e
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-10 Nb tickets en souffrance avec agios en produits (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-10 Nb tickets en souffrance avec agios en produits] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-10 Nb tickets en souffrance avec agios en produits], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: f0323f66-6bb8-41d6-b2bf-3f62052b1886
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-10 Nb tickets en souffrance avec agios en produits (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-10 Nb tickets en souffrance avec agios en produits] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-10 Nb tickets en souffrance avec agios en produits], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: f3a4c4af-92ed-4967-9949-e3936259233d
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-10 Nb tickets en souffrance avec agios en produits (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-10 Nb tickets en souffrance avec agios en produits] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-10 Nb tickets en souffrance avec agios en produits], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 9bb582d6-69e2-46c0-9b8f-bb1c080cbcab
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-10 Agios en produits sur créances en souffrance (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-10 Agios en produits sur créances en souffrance] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-10 Agios en produits sur créances en souffrance], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 VAR _v = ABS ( Cur ) / IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", 655.957, 1 )
+			            VAR _t = SWITCH ( TRUE (),
+			                _v >= 1E9, FORMAT ( _v / 1E9, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " Md€", " Md FCFA" ),
+			                _v >= 1E6, FORMAT ( _v / 1E6, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " M€", " M FCFA" ),
+			                _v >= 1E3 && SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", FORMAT ( _v / 1E3, "#,0.0" ) & " K€",
+			                FORMAT ( _v, "#,0" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " €", " FCFA" ) )
+			            RETURN "▲ +" & _t & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: ebce91bb-e32c-4aad-8ab7-48b0805cf113
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-10 Agios en produits sur créances en souffrance (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-10 Agios en produits sur créances en souffrance] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-10 Agios en produits sur créances en souffrance], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: cda9c8c8-4086-47aa-9ad7-3beb3d55749c
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-10 Agios en produits sur créances en souffrance (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-10 Agios en produits sur créances en souffrance] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-10 Agios en produits sur créances en souffrance], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _w = ABS ( Prev ) / IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", 655.957, 1 )
+			VAR _u = SWITCH ( TRUE (),
+			    _w >= 1E9, FORMAT ( _w / 1E9, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " Md€", " Md FCFA" ),
+			    _w >= 1E6, FORMAT ( _w / 1E6, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " M€", " M FCFA" ),
+			    _w >= 1E3 && SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", FORMAT ( _w / 1E3, "#,0.0" ) & " K€",
+			    FORMAT ( _w, "#,0" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " €", " FCFA" ) )
+			VAR _f = _u
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: f4042a6b-dfa2-4773-85c7-b28d6ffcb8ce
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-11 Nb tickets contentieux arrêtés normalement (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-11 Nb tickets contentieux arrêtés normalement] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-11 Nb tickets contentieux arrêtés normalement], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 6793c2b1-9448-40ac-b373-ed3345f6d10d
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-11 Nb tickets contentieux arrêtés normalement (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-11 Nb tickets contentieux arrêtés normalement] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-11 Nb tickets contentieux arrêtés normalement], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 9ea0dadd-870d-46b0-8147-508b873695da
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-11 Nb tickets contentieux arrêtés normalement (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-11 Nb tickets contentieux arrêtés normalement] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-11 Nb tickets contentieux arrêtés normalement], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 24c21064-1b76-4abe-9321-3fce9ac96eff
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-09 Nb tickets réservés sur chapitre sain (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-09 Nb tickets réservés sur chapitre sain] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-09 Nb tickets réservés sur chapitre sain], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 050aeb10-9b7e-4486-b3ff-1b0fd5cbabad
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-09 Nb tickets réservés sur chapitre sain (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-09 Nb tickets réservés sur chapitre sain] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-09 Nb tickets réservés sur chapitre sain], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 46919930-0117-4325-bd31-0f42aa3fdd56
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-09 Nb tickets réservés sur chapitre sain (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-09 Nb tickets réservés sur chapitre sain] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-09 Nb tickets réservés sur chapitre sain], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 413bc387-974c-45b7-9cfd-cb7e823e59e3
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-17 Nb extournes d''agios (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-17 Nb extournes d'agios] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-17 Nb extournes d'agios], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 60518e3b-77d3-42d4-b5cd-d36f9e1626f0
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-17 Nb extournes d''agios (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-17 Nb extournes d'agios] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-17 Nb extournes d'agios], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 1f5ce346-d3b3-4f3e-b01e-d7bc6134303f
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-17 Nb extournes d''agios (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-17 Nb extournes d'agios] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-17 Nb extournes d'agios], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 7f562e2d-c0f1-40a1-b8f1-a8beef011179
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-17 Montant des extournes (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-17 Montant des extournes] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-17 Montant des extournes], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 VAR _v = ABS ( Cur ) / IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", 655.957, 1 )
+			            VAR _t = SWITCH ( TRUE (),
+			                _v >= 1E9, FORMAT ( _v / 1E9, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " Md€", " Md FCFA" ),
+			                _v >= 1E6, FORMAT ( _v / 1E6, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " M€", " M FCFA" ),
+			                _v >= 1E3 && SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", FORMAT ( _v / 1E3, "#,0.0" ) & " K€",
+			                FORMAT ( _v, "#,0" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " €", " FCFA" ) )
+			            RETURN "▲ +" & _t & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: cb9f3516-da93-4085-b69e-2a1b7b1da049
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-17 Montant des extournes (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-17 Montant des extournes] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-17 Montant des extournes], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 8c8784be-251d-41f4-9f56-8f30dfe986e0
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-17 Montant des extournes (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-17 Montant des extournes] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-17 Montant des extournes], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _w = ABS ( Prev ) / IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", 655.957, 1 )
+			VAR _u = SWITCH ( TRUE (),
+			    _w >= 1E9, FORMAT ( _w / 1E9, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " Md€", " Md FCFA" ),
+			    _w >= 1E6, FORMAT ( _w / 1E6, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " M€", " M FCFA" ),
+			    _w >= 1E3 && SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", FORMAT ( _w / 1E3, "#,0.0" ) & " K€",
+			    FORMAT ( _w, "#,0" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " €", " FCFA" ) )
+			VAR _f = _u
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 53229195-9e40-473c-bc0f-c1d58c011e3c
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-12 Nb reprises sans encaissement (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-12 Nb reprises sans encaissement] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-12 Nb reprises sans encaissement], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 52c32703-e349-4392-9045-626ad5bd6365
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-12 Nb reprises sans encaissement (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-12 Nb reprises sans encaissement] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-12 Nb reprises sans encaissement], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 175f1d14-14df-40cc-a8bd-8377c376d650
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-12 Nb reprises sans encaissement (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-12 Nb reprises sans encaissement] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-12 Nb reprises sans encaissement], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: be2391f2-9e3c-46e4-a1da-285057211fe8
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-13 Nb arrêtés hors comptes à vue (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-13 Nb arrêtés hors comptes à vue] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-13 Nb arrêtés hors comptes à vue], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 1e2ceeb4-4509-4f5b-941b-fa217dbd55f1
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-13 Nb arrêtés hors comptes à vue (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-13 Nb arrêtés hors comptes à vue] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-13 Nb arrêtés hors comptes à vue], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 9ffe1dd2-eac8-48dc-a2be-04b81416b0a1
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-13 Nb arrêtés hors comptes à vue (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-13 Nb arrêtés hors comptes à vue] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-13 Nb arrêtés hors comptes à vue], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: be5a1e06-e7e5-42b8-a600-ab6a9bcacc17
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-14 Nb comptes fusionnés avec un net propre (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-14 Nb comptes fusionnés avec un net propre] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-14 Nb comptes fusionnés avec un net propre], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 0290c79a-968a-4127-be5e-01647da76420
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-14 Nb comptes fusionnés avec un net propre (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-14 Nb comptes fusionnés avec un net propre] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-14 Nb comptes fusionnés avec un net propre], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 573ead17-db83-48e6-85fb-e1a8b49b0a35
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-14 Nb comptes fusionnés avec un net propre (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-14 Nb comptes fusionnés avec un net propre] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-14 Nb comptes fusionnés avec un net propre], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 888e34fb-d609-4c72-b7f0-2f6a0059cd82
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-15 Nb comptes prélevés chez un autre client (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-15 Nb comptes prélevés chez un autre client] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-15 Nb comptes prélevés chez un autre client], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: b84f5297-7d08-4b6e-8119-0d522947c051
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-15 Nb comptes prélevés chez un autre client (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-15 Nb comptes prélevés chez un autre client] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-15 Nb comptes prélevés chez un autre client], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 57748f4a-d52e-46b2-9c9e-2736048c7e7a
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-15 Nb comptes prélevés chez un autre client (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-15 Nb comptes prélevés chez un autre client] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-15 Nb comptes prélevés chez un autre client], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 6b1518ff-2c9a-46bd-936c-fa6d1125fdad
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-16 Nb arrêtés recalculés (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-16 Nb arrêtés recalculés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-16 Nb arrêtés recalculés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 939ec59e-dd79-4fec-9994-0fa778c0a913
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-16 Nb arrêtés recalculés (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-16 Nb arrêtés recalculés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-16 Nb arrêtés recalculés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 05ba80f4-ec68-480d-b684-b45123cbe040
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-16 Nb arrêtés recalculés (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-16 Nb arrêtés recalculés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-16 Nb arrêtés recalculés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 90b9188e-870b-48e4-8efe-2ae4d4c39c08
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-18 Nb arrêtés après fermeture (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-18 Nb arrêtés après fermeture] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-18 Nb arrêtés après fermeture], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 908eaf8b-0ee9-4d35-baee-2b80e60a7a64
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-18 Nb arrêtés après fermeture (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-18 Nb arrêtés après fermeture] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-18 Nb arrêtés après fermeture], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 0fe00454-9e33-4d31-bf67-d817969140cc
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-18 Nb arrêtés après fermeture (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-18 Nb arrêtés après fermeture] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-18 Nb arrêtés après fermeture], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 8179459a-785c-443b-af06-888736a5dd61
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M5-19 Nb clôtures sans arrêté (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-19 Nb clôtures sans arrêté] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-19 Nb clôtures sans arrêté], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 5e6e233b-48d9-444f-91db-15ae87fc9b37
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M5-19 Nb clôtures sans arrêté (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-19 Nb clôtures sans arrêté] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-19 Nb clôtures sans arrêté], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 43860aca-64e6-48b6-a3dd-2c6eba4ca197
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M5-19 Nb clôtures sans arrêté (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M5-19 Nb clôtures sans arrêté] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M5-19 Nb clôtures sans arrêté], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 2a793819-a02d-4961-aba0-60e9db7a8de4
+
+	column 'Colonne technique'
+		isHidden
+		lineageTag: d34db7c4-afbf-5762-a1be-6151cd169642
+		isNameInferred
+		sourceColumn: [Colonne technique]
+
+	partition 'Mesures Act5' = calculated
+		mode: import
+		source = ROW ( "Colonne technique", BLANK () )
+

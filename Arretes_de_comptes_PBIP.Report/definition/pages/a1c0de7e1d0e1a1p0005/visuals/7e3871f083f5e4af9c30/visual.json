@@ -1,0 +1,76 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "7e3871f083f5e4af9c30",
+  "position": {
+    "x": 0,
+    "y": 0,
+    "z": 1,
+    "height": 104,
+    "width": 900,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "ACTE 2 · LE PRIX DU TEMPS · ÉCRITURES QUI REMONTENT LE TEMPS",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#FFB600",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Peut-on réécrire un mois déjà arrêté ?",
+                    "textStyle": {
+                      "fontSize": "20pt",
+                      "color": "#FFFFFF",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Écritures valorisées dans un mois déjà arrêté, soldes habillés en fin de mois, comptes clôturés encore mouvementés et opérations annulées ou rejetées après coup.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#D9D9D9"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

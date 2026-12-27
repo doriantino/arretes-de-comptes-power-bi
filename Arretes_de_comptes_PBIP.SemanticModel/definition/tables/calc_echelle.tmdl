@@ -1,0 +1,291 @@
+/// Table calculée (DAX) à partir de calc_periodes_tickets, calc_mouvements_valeur (bkhis), Bkaco, Bkacod, Bktxb, Bkprocli et Bkautc (démarche du kit M2-09, M3-01, M3-05, M3-07). Une ligne par ticket d'arrêté 2026 et par segment débiteur de l'échelle d'intérêts (solde en valeur et taux constants). Nombres = solde débiteur × jours ; tranches cnr1 / cnr2 / cnr3 / cnrs selon l'autorisation ; intérêts = nombres × taux / 36 000.
+table calc_echelle
+	lineageTag: 112fccd4-7b64-4e41-9793-9dcd373d8e44
+
+	column age
+		lineageTag: 291c2c0f-d4b9-40b0-8165-10eb05316d7f
+		isNameInferred
+		sourceColumn: [age]
+
+	column dev
+		lineageTag: b8bbf0a2-c40f-407a-ae8c-44760fdd3c18
+		isNameInferred
+		sourceColumn: [dev]
+
+	column ncp
+		lineageTag: 2bd8addb-3770-4c63-9979-3964af81c53a
+		isNameInferred
+		sourceColumn: [ncp]
+
+	column suf
+		lineageTag: 87bd921a-a8f4-45c2-8a6a-5634b3fb1739
+		isNameInferred
+		sourceColumn: [suf]
+
+	column annee
+		lineageTag: b0d383a0-29f5-48b2-b8aa-1ec46a9d0028
+		isNameInferred
+		sourceColumn: [annee]
+
+	column mois
+		lineageTag: a4ebfe50-7aa9-4ea2-bce6-5019108a98a8
+		isNameInferred
+		sourceColumn: [mois]
+
+	column solde_valeur
+		lineageTag: 5c35f70b-3401-4d06-8c6e-c78a3d1cf0fb
+		isNameInferred
+		sourceColumn: [solde_valeur]
+
+	column autorise
+		lineageTag: 9feb7c6e-5f37-4aaa-bcbb-60338e64bf5a
+		isNameInferred
+		sourceColumn: [autorise]
+
+	column plafond
+		lineageTag: d769ef2e-b3f1-492f-b01a-8a44424463f3
+		isNameInferred
+		sourceColumn: [plafond]
+
+	column code_taux_base
+		lineageTag: 3e4dcd76-58a9-418a-a95c-2d7ea2a76691
+		isNameInferred
+		sourceColumn: [code_taux_base]
+
+	column taux_base
+		lineageTag: 1d18e3de-01ce-4704-9d36-f29bbc61762f
+		isNameInferred
+		sourceColumn: [taux_base]
+
+	column taux_cnr1
+		lineageTag: 7cb86ba5-7c94-44ba-b79e-70ad605e35af
+		isNameInferred
+		sourceColumn: [taux_cnr1]
+
+	column taux_cnr2
+		lineageTag: e8f837f3-158d-430b-84b3-4260e74f3e00
+		isNameInferred
+		sourceColumn: [taux_cnr2]
+
+	column taux_cnr3
+		lineageTag: 9fdb4187-d96b-405e-a978-bbb92c0f3ea3
+		isNameInferred
+		sourceColumn: [taux_cnr3]
+
+	column taux_cnrs
+		lineageTag: ebc540a2-8354-4aaf-b35e-5ec4d3ae67ef
+		isNameInferred
+		sourceColumn: [taux_cnrs]
+
+	column tranche
+		lineageTag: 15d0c998-dbf9-4811-afe5-7db47ea084f4
+		isNameInferred
+		sourceColumn: [tranche]
+
+	column changement_taux_base
+		lineageTag: 610fa4ae-8fbc-46ed-996c-6c6a5f62dbb6
+		isNameInferred
+		sourceColumn: [changement_taux_base]
+
+	column date_debut
+		lineageTag: 57bd492f-f5ab-4ab1-9b43-740ba5ac199a
+		isNameInferred
+		sourceColumn: [date_debut]
+
+	column date_fin
+		lineageTag: 1fb8b400-c95a-4f88-a6aa-bdb6d7e7d0c4
+		isNameInferred
+		sourceColumn: [date_fin]
+
+	column jours
+		lineageTag: 24bd2ce0-043a-4a80-8c7c-91e853e3a1e4
+		isNameInferred
+		sourceColumn: [jours]
+
+	column nombres_debiteurs
+		lineageTag: fc214ce4-34cb-438c-a871-bc0fb2d171a6
+		isNameInferred
+		sourceColumn: [nombres_debiteurs]
+
+	column nombres_cnr1
+		lineageTag: 6aed2250-70fa-45f7-a403-3c5f86a36cf8
+		isNameInferred
+		sourceColumn: [nombres_cnr1]
+
+	column nombres_cnr2
+		lineageTag: 2bdafbeb-c2f7-4068-92c7-03a6ac70a2cd
+		isNameInferred
+		sourceColumn: [nombres_cnr2]
+
+	column nombres_cnr3
+		lineageTag: be2f45a3-f87f-494d-961d-abd398d432ed
+		isNameInferred
+		sourceColumn: [nombres_cnr3]
+
+	column nombres_cnrs
+		lineageTag: 632d2b62-6578-488b-89f2-505caffc1002
+		isNameInferred
+		sourceColumn: [nombres_cnrs]
+
+	column interets_normaux
+		lineageTag: 717a644d-bd88-4c93-9c66-5aa072c3df96
+		isNameInferred
+		sourceColumn: [interets_normaux]
+
+	column interets_depassement
+		lineageTag: b305c878-c407-4a79-aba8-14bb86473f3a
+		isNameInferred
+		sourceColumn: [interets_depassement]
+
+	partition calc_echelle = calculated
+		source =
+				// Échelle d'intérêts débitrice recalculée (démarche du kit, contrôles M2-09, M3-01, M3-05, M3-07).
+				// Une ligne par ticket 2026 et par segment débiteur de l'échelle : période où le solde en valeur et les taux applicables sont constants.
+				// Solde en valeur = solde de départ du ticket (Bkdar.solde) + mouvements de bkhis cumulés par date de valeur (dva) ; les mouvements d'un jour comptent ce jour-là.
+				// Taux : condition du compte (Bkaco, cascade compte > client > chapitre > profil Bkprocli > banque), grille Bkacod en vigueur,
+				// taux de base Bktxb en vigueur, plancher txmind ; tranche selon les autorisations Bkautc validées : cnr1 jusqu'au plafond (plaf),
+				// cnr2 du plafond à l'autorisation, cnr3 au-delà (dépassement), cnrs sans autorisation. Intérêts = nombres × taux / 36 000.
+				VAR COUR = { "371100", "371200", "371300", "342000", "342100" }
+				// ---------------------------------------------------------------- tickets recalculés
+				VAR PT =
+				    SELECTCOLUMNS ( FILTER ( calc_periodes_tickets, NOT ( calc_periodes_tickets[typa] IN { "G", "V" } ) && calc_periodes_tickets[date_fin] >= calc_periodes_tickets[date_debut] ),
+				        "tk", calc_periodes_tickets[ncp] & "|" & calc_periodes_tickets[annee] & "|" & calc_periodes_tickets[mois],
+				        "ncp", calc_periodes_tickets[ncp] & "", "annee", calc_periodes_tickets[annee] + 0, "mois", calc_periodes_tickets[mois] + 0,
+				        "age", calc_periodes_tickets[age] & "", "dev", calc_periodes_tickets[dev] & "", "suf", calc_periodes_tickets[suf] & "",
+				        "cli", calc_periodes_tickets[cli] & "", "cha", calc_periodes_tickets[cha] & "", "sar", calc_periodes_tickets[sar] & "",
+				        "p0", calc_periodes_tickets[date_debut] + 0, "p1", calc_periodes_tickets[date_fin] + 0, "solde", calc_periodes_tickets[solde] + 0 )
+				// ---------------------------------------------------------------- solde en valeur après chaque date de valeur (cumul des mouvements du ticket)
+				VAR MVR = ALL ( calc_mouvements_valeur[ncp], calc_mouvements_valeur[annee], calc_mouvements_valeur[mois], calc_mouvements_valeur[dva], calc_mouvements_valeur[mouvement_net] )
+				VAR Cumul =
+				    SELECTCOLUMNS ( MVR,
+				        "tk", calc_mouvements_valeur[ncp] & "|" & calc_mouvements_valeur[annee] & "|" & calc_mouvements_valeur[mois],
+				        "deb", calc_mouvements_valeur[dva] + 0,
+				        "cum", SUMX ( WINDOW ( 1, ABS, 0, REL, MVR, ORDERBY ( calc_mouvements_valeur[dva], ASC ),
+				                   PARTITIONBY ( calc_mouvements_valeur[ncp], calc_mouvements_valeur[annee], calc_mouvements_valeur[mois] ) ), calc_mouvements_valeur[mouvement_net] ),
+				        "nxt", MAXX ( OFFSET ( 1, MVR, ORDERBY ( calc_mouvements_valeur[dva], ASC ),
+				                   PARTITIONBY ( calc_mouvements_valeur[ncp], calc_mouvements_valeur[annee], calc_mouvements_valeur[mois] ) ), calc_mouvements_valeur[dva] ) )
+				VAR Premier = GROUPBY ( Cumul, [tk], "fd", MINX ( CURRENTGROUP (), [deb] ) )
+				// ---------------------------------------------------------------- segments à solde constant (débiteurs seulement)
+				VAR SegMvt =
+				    SELECTCOLUMNS ( NATURALINNERJOIN ( Cumul, PT ),
+				        "ncp", [ncp], "annee", [annee], "mois", [mois], "age", [age], "dev", [dev], "suf", [suf], "cli", [cli], "cha", [cha], "sar", [sar],
+				        "p0", [p0], "p1", [p1], "deb", [deb], "fin", IF ( ISBLANK ( [nxt] ), [p1], [nxt] - 1 ), "sv", [solde] + [cum] )
+				VAR SegDebut =
+				    SELECTCOLUMNS ( NATURALLEFTOUTERJOIN ( PT, Premier ),
+				        "ncp", [ncp], "annee", [annee], "mois", [mois], "age", [age], "dev", [dev], "suf", [suf], "cli", [cli], "cha", [cha], "sar", [sar],
+				        "p0", [p0], "p1", [p1], "deb", [p0], "fin", IF ( ISBLANK ( [fd] ), [p1], [fd] - 1 ), "sv", [solde] )VAR Seg = FILTER ( UNION ( SegMvt, SegDebut ), [sv] < 0 && [fin] >= [deb] )
+				// ---------------------------------------------------------------- jours débiteurs
+				VAR Jours0 = GENERATE ( Seg, GENERATESERIES ( [deb], [fin], 1 ) )
+				VAR Jours =
+				    SELECTCOLUMNS ( Jours0,
+				        "kd", [ncp] & "|" & [Value], "ncp", [ncp], "annee", [annee], "mois", [mois], "age", [age], "dev", [dev], "suf", [suf],
+				        "cli", [cli], "cha", [cha], "p0", [p0], "p1", [p1], "deb", [deb], "sv", [sv], "d", [Value] + 0, "dd", - [sv],
+				        "soumis", [cha] IN COUR && [sar] = "O" )
+				VAR JS = FILTER ( Jours, [soumis] )
+				VAR JN = FILTER ( Jours, NOT [soumis] )
+				// ---------------------------------------------------------------- condition applicable chaque jour (cascade)
+				VAR Aco = FILTER ( Bkaco, TRUE () )
+				VAR NivCompte = SELECTCOLUMNS ( FILTER ( Aco, Bkaco[ncp] <> "" ), "ncp", Bkaco[ncp] & "", "a_dou", Bkaco[dou] + 0, "a_lien", Bkaco[lien] & "", "a_txb", Bkaco[txb] & "", "a_fl", Bkaco[txmind] & "" )
+				VAR NivClient = SELECTCOLUMNS ( FILTER ( Aco, Bkaco[ncp] = "" && Bkaco[cli] <> "" ), "cli", Bkaco[cli] & "", "c_dou", Bkaco[dou] + 0, "c_lien", Bkaco[lien] & "", "c_txb", Bkaco[txb] & "", "c_fl", Bkaco[txmind] & "" )
+				VAR NivChap = SELECTCOLUMNS ( FILTER ( Aco, Bkaco[ncp] = "" && Bkaco[cli] = "" && Bkaco[cha] <> "" ), "cha", Bkaco[cha] & "", "h_lien", Bkaco[lien] & "", "h_txb", Bkaco[txb] & "", "h_fl", Bkaco[txmind] & "" )
+				VAR NivProf = SELECTCOLUMNS ( FILTER ( Aco, Bkaco[ncp] = "" && Bkaco[cli] = "" && Bkaco[cha] = "" && Bkaco[pro] <> "" ), "pro", Bkaco[pro] & "", "p_lien", Bkaco[lien] & "", "p_txb", Bkaco[txb] & "", "p_fl", Bkaco[txmind] & "" )
+				VAR Ban = FILTER ( Aco, Bkaco[ncp] = "" && Bkaco[cli] = "" && Bkaco[cha] = "" && Bkaco[pro] = "" && Bkaco[ban] = "O" )
+				VAR b_lien = MAXX ( Ban, Bkaco[lien] )
+				VAR b_txb = MAXX ( Ban, Bkaco[txb] )
+				VAR b_fl = MAXX ( Ban, Bkaco[txmind] )
+				VAR JC = NATURALLEFTOUTERJOIN ( NATURALLEFTOUTERJOIN ( NATURALLEFTOUTERJOIN ( JS, NivCompte ), NivClient ), NivChap )
+				VAR JC2 =
+				    ADDCOLUMNS ( JC, "niv",
+				        IF ( NOT ISBLANK ( [a_dou] ) && [a_dou] <= [d], "compte",
+				        IF ( NOT ISBLANK ( [c_dou] ) && [c_dou] <= [d], "client",
+				        IF ( NOT ISBLANK ( [h_lien] ), "chapitre", "profil" ) ) ) )
+				// profil du client en vigueur le jour d (jours sans condition de compte, de client ni de chapitre)
+				VAR JPro = SELECTCOLUMNS ( FILTER ( JC2, [niv] = "profil" ), "kd", [kd], "cli", [cli], "d", [d] )
+				VAR Prof = SELECTCOLUMNS ( Bkprocli, "cli", Bkprocli[cli] & "", "dpro", Bkprocli[dpro] + 0, "pro", Bkprocli[pro] & "" )
+				VAR PJ = FILTER ( NATURALINNERJOIN ( JPro, Prof ), [dpro] <= [d] )
+				VAR PDer = GROUPBY ( PJ, [kd], "@dm", MAXX ( CURRENTGROUP (), [dpro] ) )
+				VAR PPro = SELECTCOLUMNS ( FILTER ( NATURALINNERJOIN ( PJ, PDer ), [dpro] = [@dm] ), "kd", [kd], "pro", [pro] )
+				VAR JC3 = NATURALLEFTOUTERJOIN ( NATURALLEFTOUTERJOIN ( JC2, PPro ), NivProf )
+				VAR JX =
+				    SELECTCOLUMNS ( JC3,
+				        "kd", [kd], "ncp", [ncp], "annee", [annee], "mois", [mois], "age", [age], "dev", [dev], "suf", [suf], "p0", [p0], "p1", [p1], "deb", [deb], "sv", [sv], "d", [d], "dd", [dd],
+				        "lien", SWITCH ( [niv], "compte", [a_lien], "client", [c_lien], "chapitre", [h_lien], IF ( NOT ISBLANK ( [p_lien] ), [p_lien], b_lien ) ),
+				        "txb", SWITCH ( [niv], "compte", [a_txb], "client", [c_txb], "chapitre", [h_txb], IF ( NOT ISBLANK ( [p_lien] ), [p_txb], b_txb ) ),
+				        "fl_t", SWITCH ( [niv], "compte", [a_fl], "client", [c_fl], "chapitre", [h_fl], IF ( NOT ISBLANK ( [p_lien] ), [p_fl], b_fl ) ) )
+				// ---------------------------------------------------------------- grille en vigueur (Bkacod) et taux de base en vigueur (Bktxb)
+				VAR GrB = SUMMARIZE ( Bkacod, Bkacod[lien], Bkacod[datr], Bkacod[plaf], Bkacod[cnr1], Bkacod[cnr2], Bkacod[cnr3], Bkacod[cnrs], Bkacod[whole] )
+				VAR Gr =
+				    SELECTCOLUMNS ( GrB, "lien", Bkacod[lien] & "", "g_datr", Bkacod[datr] + 0,
+				        "g_next", MAXX ( OFFSET ( 1, GrB, ORDERBY ( Bkacod[datr], ASC ), PARTITIONBY ( Bkacod[lien] ) ), Bkacod[datr] ),
+				        "plaf", Bkacod[plaf] + 0,
+				        "cnr1", IF ( TRIM ( Bkacod[cnr1] ) = "", 0, VALUE ( SUBSTITUTE ( TRIM ( Bkacod[cnr1] ), ".", "," ) ) ),
+				        "cnr2", IF ( TRIM ( Bkacod[cnr2] ) = "", 0, VALUE ( SUBSTITUTE ( TRIM ( Bkacod[cnr2] ), ".", "," ) ) ),
+				        "cnr3", IF ( TRIM ( Bkacod[cnr3] ) = "", 0, VALUE ( SUBSTITUTE ( TRIM ( Bkacod[cnr3] ), ".", "," ) ) ),
+				        "cnrs", IF ( TRIM ( Bkacod[cnrs] ) = "", 0, VALUE ( SUBSTITUTE ( TRIM ( Bkacod[cnrs] ), ".", "," ) ) ),
+				        "whole", Bkacod[whole] & "" )
+				VAR TbB = SUMMARIZE ( Bktxb, Bktxb[cod], Bktxb[dat], Bktxb[tau] )
+				VAR Tb =
+				    SELECTCOLUMNS ( TbB, "txb", Bktxb[cod] & "", "t_dat", Bktxb[dat] + 0,
+				        "t_next", MAXX ( OFFSET ( 1, TbB, ORDERBY ( Bktxb[dat], ASC ), PARTITIONBY ( Bktxb[cod] ) ), Bktxb[dat] ), "tau", Bktxb[tau] + 0 )
+				VAR TbDates = SELECTCOLUMNS ( Tb, "c_txb", [txb], "c_dat", [t_dat] )
+				VAR JG = FILTER ( NATURALINNERJOIN ( JX, Gr ), [g_datr] <= [d] && ( ISBLANK ( [g_next] ) || [d] < [g_next] ) )
+				VAR JT0 = NATURALLEFTOUTERJOIN ( JG, Tb )
+				VAR JT = FILTER ( JT0, ISBLANK ( [t_dat] ) || ( [t_dat] <= [d] && ( ISBLANK ( [t_next] ) || [d] < [t_next] ) ) )
+				// ---------------------------------------------------------------- autorisation en vigueur (Bkautc validées) : permanente la plus récente + ponctuelles
+				VAR Au = SELECTCOLUMNS ( FILTER ( Bkautc, Bkautc[eta] = "VA" ), "ncp", Bkautc[ncp] & "", "au_deb", Bkautc[debut] + 0, "au_fin", Bkautc[fin] + 0, "maut", Bkautc[maut] + 0, "typ", Bkautc[typ] & "" )
+				VAR JA = FILTER ( NATURALINNERJOIN ( SELECTCOLUMNS ( JT, "kd", [kd], "ncp", [ncp], "d", [d] ), Au ), [au_deb] <= [d] && [d] <= [au_fin] )
+				VAR AuJ =
+				    GROUPBY ( JA, [kd],
+				        "@encN", MAXX ( CURRENTGROUP (), IF ( [typ] = "N", ( [au_deb] - 30000 ) * 1E11 + [maut] ) ),
+				        "@sO", SUMX ( CURRENTGROUP (), IF ( [typ] = "O", [maut], 0 ) ) )
+				VAR JF = NATURALLEFTOUTERJOIN ( JT, AuJ )
+				// ---------------------------------------------------------------- calcul du jour
+				VAR C1 =
+				    ADDCOLUMNS ( JF,
+				        "@mt", IF ( ISBLANK ( [@encN] ), 0, MOD ( [@encN], 1E11 ) ) + IF ( ISBLANK ( [@sO] ), 0, [@sO] ),
+				        "@t", IF ( ISBLANK ( [tau] ), 0, [tau] ),
+				        "@fl", IF ( TRIM ( [fl_t] & "" ) = "", 0, VALUE ( SUBSTITUTE ( TRIM ( [fl_t] ), ".", "," ) ) ),
+				        "@chg", VAR c = [txb] VAR a = [p0] VAR b = [p1] RETURN NOT ISEMPTY ( FILTER ( TbDates, [c_txb] = c && [c_dat] >= a && [c_dat] <= b ) ) )
+				VAR C2 =
+				    ADDCOLUMNS ( C1,
+				        "@r1", MAX ( [@t] + [cnr1], [@fl] ), "@r2", MAX ( [@t] + [cnr2], [@fl] ), "@r3", MAX ( [@t] + [cnr3], [@fl] ), "@rs", MAX ( [@t] + [cnrs], [@fl] ),
+				        "@w", MIN ( [dd], [@mt] ),
+				        "@tot", [@mt] > 0 && [whole] = "O" && [dd] > [@mt] )
+				VAR C3 = ADDCOLUMNS ( C2, "@q", IF ( [plaf] <> 0, MIN ( [@w], [plaf] ), [@w] ) )
+				VAR C4 =
+				    ADDCOLUMNS ( C3,
+				        "@n1", IF ( [@tot] || [@mt] <= 0, 0, [@q] ),
+				        "@n2", IF ( [@tot] || [@mt] <= 0, 0, [@w] - [@q] ),
+				        "@n3", IF ( [@tot], [dd], IF ( [@mt] > 0, [dd] - [@w], 0 ) ),
+				        "@ns", IF ( [@mt] > 0, 0, [dd] ),
+				        "@tr", IF ( [@tot], "cnr3 (totalité)", IF ( [@mt] > 0, IF ( [dd] > [@mt], "cnr3", IF ( [dd] > [@q], "cnr2", "cnr1" ) ), "cnrs" ) ) )
+				VAR JourSoumis =
+				    SELECTCOLUMNS ( C4,
+				        "ncp", [ncp], "annee", [annee], "mois", [mois], "age", [age], "dev", [dev], "suf", [suf], "deb", [deb], "sv", [sv], "d", [d], "dd", [dd],
+				        "autorise", [@mt], "plafond", [plaf], "code_taux_base", [txb], "taux_base", [@t],
+				        "taux_cnr1", [@r1], "taux_cnr2", [@r2], "taux_cnr3", [@r3], "taux_cnrs", [@rs], "tranche", [@tr], "chg", [@chg],
+				        "n1", [@n1], "n2", [@n2], "n3", [@n3], "ns", [@ns],
+				        "i_n", ( [@n1] * [@r1] + [@n2] * [@r2] + [@ns] * [@rs] ) / 36000, "i_d", [@n3] * [@r3] / 36000 )
+				VAR JourNon =
+				    SELECTCOLUMNS ( JN,
+				        "ncp", [ncp], "annee", [annee], "mois", [mois], "age", [age], "dev", [dev], "suf", [suf], "deb", [deb], "sv", [sv], "d", [d], "dd", [dd],
+				        "autorise", BLANK (), "plafond", BLANK (), "code_taux_base", BLANK (), "taux_base", BLANK (),
+				        "taux_cnr1", BLANK (), "taux_cnr2", BLANK (), "taux_cnr3", BLANK (), "taux_cnrs", BLANK (), "tranche", "non soumis", "chg", FALSE (),
+				        "n1", 0, "n2", 0, "n3", 0, "ns", 0, "i_n", 0, "i_d", 0 )
+				VAR Tous = UNION ( JourSoumis, JourNon )
+				VAR G =
+				    GROUPBY ( Tous, [ncp], [annee], [mois], [age], [dev], [suf], [deb], [sv], [autorise], [plafond], [code_taux_base], [taux_base],
+				        [taux_cnr1], [taux_cnr2], [taux_cnr3], [taux_cnrs], [tranche], [chg],
+				        "@d0", MINX ( CURRENTGROUP (), [d] ), "@d1", MAXX ( CURRENTGROUP (), [d] ), "@j", SUMX ( CURRENTGROUP (), 1 ),
+				        "@nb", SUMX ( CURRENTGROUP (), [dd] ), "@n1", SUMX ( CURRENTGROUP (), [n1] ), "@n2", SUMX ( CURRENTGROUP (), [n2] ),
+				        "@n3", SUMX ( CURRENTGROUP (), [n3] ), "@ns", SUMX ( CURRENTGROUP (), [ns] ),
+				        "@in", SUMX ( CURRENTGROUP (), [i_n] ), "@id", SUMX ( CURRENTGROUP (), [i_d] ) )
+				RETURN
+				    SELECTCOLUMNS ( G,
+				        "age", [age], "dev", [dev], "ncp", [ncp], "suf", [suf], "annee", [annee], "mois", [mois], "solde_valeur", [sv],
+				        "autorise", [autorise], "plafond", [plafond], "code_taux_base", [code_taux_base], "taux_base", [taux_base],
+				        "taux_cnr1", [taux_cnr1], "taux_cnr2", [taux_cnr2], "taux_cnr3", [taux_cnr3], "taux_cnrs", [taux_cnrs], "tranche", [tranche],
+				        "changement_taux_base", [chg], "date_debut", CONVERT ( [@d0], DATETIME ), "date_fin", CONVERT ( [@d1], DATETIME ), "jours", [@j],
+				        "nombres_debiteurs", [@nb], "nombres_cnr1", [@n1], "nombres_cnr2", [@n2], "nombres_cnr3", [@n3], "nombres_cnrs", [@ns],
+				        "interets_normaux", [@in], "interets_depassement", [@id] )
+

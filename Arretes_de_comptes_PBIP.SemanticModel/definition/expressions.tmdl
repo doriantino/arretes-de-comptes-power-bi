@@ -1,0 +1,90 @@
+/// Chemin du dossier qui contient le dictionnaire et les fichiers de tables
+expression P_Dossier_Donnees = "C:\Chemin\vers\Donnees\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 957dec59-ff33-484e-a99e-d27b5c8a2e4d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression Ref_Dictionnaire =
+		let
+		    // 1. Ouvrir le fichier du dictionnaire
+		    Source_Fichier_Dictionnaire = Csv.Document(File.Contents(P_Dossier_Donnees & "Dictionnaire_Amplitude.csv"), [Delimiter=";", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+		    Source_Fichier_Dictionnaire_Externe = Csv.Document(File.Contents(P_Dossier_Donnees & "Dictionnaire_Sources_Externes.csv"), [Delimiter=";", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+		    Entetes_Promus = Table.Combine({Table.PromoteHeaders(Source_Fichier_Dictionnaire, [PromoteAllScalars=true]), Table.PromoteHeaders(Source_Fichier_Dictionnaire_Externe, [PromoteAllScalars=true])}),
+		
+		    // 2. Listes des formats : a completer avec les formats de votre dictionnaire
+		    Formats_Texte = {"CHAR", "VARCHAR", "VARCHAR2", "NVARCHAR", "TEXT"},
+		    Formats_Date = {"DATE"},
+		    Formats_Date_Heure = {"DATETIME", "TIMESTAMP"},
+		    Formats_Nombre_Entier = {"SMALLINT", "INTEGER", "INT", "BIGINT"},
+		    Formats_Nombre_A_Virgule = {"DECIMAL", "NUMBER", "NUMERIC"},
+		
+		    // 3. Nettoyer le format : majuscules, sans espaces autour
+		    Ajout_Format_Nettoye = Table.AddColumn(Entetes_Promus, "format_nettoye", each Text.Upper(Text.Trim([format])), type text),
+		
+		    // 4. Nombre de decimales : ce qui suit le tiret ou la virgule dans la longueur ("19 - 4" ou "19,4" donne 4)
+		    Ajout_Nb_Decimales = Table.AddColumn(Ajout_Format_Nettoye, "nb_decimales", each try Number.From(Text.Trim(Text.AfterDelimiter(Text.Replace([longueur], ",", "-"), "-"))) otherwise 0, Int64.Type),
+		
+		    // 5. Traduire le format en type Power BI
+		    Ajout_Type_Power_BI = Table.AddColumn(Ajout_Nb_Decimales, "type_power_bi", each
+		        if List.Contains(Formats_Date, [format_nettoye]) then "Date"
+		        else if List.Contains(Formats_Date_Heure, [format_nettoye]) then "Date et heure"
+		        else if List.Contains(Formats_Nombre_Entier, [format_nettoye]) then "Nombre entier"
+		        else if List.Contains(Formats_Nombre_A_Virgule, [format_nettoye]) then (if [nb_decimales] = 0 then "Nombre entier" else "Nombre décimal")
+		        else "Texte", type text),
+		
+		    // 6. Signaler les formats inconnus (N = a ajouter dans une des listes du point 2)
+		    Ajout_Format_Reconnu = Table.AddColumn(Ajout_Type_Power_BI, "format_reconnu", each
+		        if List.Contains(Formats_Texte & Formats_Date & Formats_Date_Heure & Formats_Nombre_Entier & Formats_Nombre_A_Virgule, [format_nettoye]) then "O"
+		        else "N", type text),
+		    #"Lignes filtrées" = Table.SelectRows(Ajout_Format_Reconnu, each true)
+		in
+		    #"Lignes filtrées"
+	lineageTag: 58ba1d7e-3bf8-4227-a961-b4a3d00a96ba
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression fn_Appliquer_Types_Dictionnaire =
+		(TableSource as table, NomTable as text) as table =>
+		let
+		    // 1. Garder, dans le dictionnaire, les seuls champs de la table demandee
+		    Champs_De_La_Table = Table.SelectRows(Ref_Dictionnaire, each Text.Lower([table]) = Text.Lower(NomTable)),
+		
+		    // 2. Garder les seuls champs qui existent vraiment dans le fichier
+		    Champs_Presents_Dans_Fichier = Table.SelectRows(Champs_De_La_Table, each List.Contains(Table.ColumnNames(TableSource), [champ])),
+		
+		    // 3. Construire la liste "nom de colonne -> type"
+		    Liste_Des_Types = Table.TransformRows(Champs_Presents_Dans_Fichier, each {[champ],
+		        if [type_power_bi] = "Date" then type date
+		        else if [type_power_bi] = "Date et heure" then type datetime
+		        else if [type_power_bi] = "Nombre entier" then Int64.Type
+		        else if [type_power_bi] = "Nombre décimal" then type number
+		        else type text}),
+		
+		    // 4. Appliquer les types : nos fichiers ont un point decimal et des dates AAAA-MM-JJ, d'ou "en-US"
+		    Types_Appliques = Table.TransformColumnTypes(TableSource, Liste_Des_Types, "en-US")
+		in
+		    Types_Appliques
+	lineageTag: 0b4d4125-c7f9-4642-a32f-276be89f33d2
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression fn_Importer_Table =
+		(NomTable as text) as table =>
+		let
+		    Source_Fichier = Csv.Document(File.Contents(P_Dossier_Donnees & "Tables\" & NomTable & ".csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+		    Entetes_Promus = Table.PromoteHeaders(Source_Fichier, [PromoteAllScalars=true]),
+		    Types_Selon_Dictionnaire = fn_Appliquer_Types_Dictionnaire(Entetes_Promus, NomTable)
+		in
+		    Types_Selon_Dictionnaire
+	lineageTag: 56b01f6d-3399-4800-9ac9-4f36d32299f5
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+

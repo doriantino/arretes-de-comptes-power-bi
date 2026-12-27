@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "49287fb8a78830bcc739",
+  "position": {
+    "x": 20,
+    "y": 1085,
+    "z": 157,
+    "height": 30,
+    "width": 1240,
+    "tabOrder": 157
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "ACTE 5 · DU CALCUL AU GRAND LIVRE",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#D04A02",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "   Reprises, comptes atypiques, recalculs et clôtures : l'arrêté s'applique-t-il au bon compte ?",
+                    "textStyle": {
+                      "fontSize": "10.5pt",
+                      "color": "#2D2D2D"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

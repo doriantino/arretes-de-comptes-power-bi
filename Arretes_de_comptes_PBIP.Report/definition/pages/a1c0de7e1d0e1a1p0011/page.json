@@ -1,0 +1,63 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "a1c0de7e1d0e1a1p0011",
+  "displayName": "4.2 Revue des dérogations",
+  "displayOption": "FitToWidth",
+  "height": 1719,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F7'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F7'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "cf5feae09f41323bceb6",
+      "target": "03232cb2e25ade38e3c9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2a1edda3dcee56ba4941",
+      "target": "03232cb2e25ade38e3c9",
+      "type": "NoFilter"
+    }
+  ]
+}

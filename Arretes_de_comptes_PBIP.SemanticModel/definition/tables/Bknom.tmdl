@@ -1,0 +1,59 @@
+table Bknom
+	lineageTag: c74014cf-cb25-4cd0-8248-027ddf60b997
+
+	column ctab
+		dataType: string
+		lineageTag: e2284f76-107b-42ba-a2c6-374570a5435c
+		summarizeBy: none
+		sourceColumn: ctab
+
+		annotation SummarizationSetBy = Automatic
+
+	column cacc
+		dataType: string
+		lineageTag: b95620c5-9346-437c-ad31-da200df6a37c
+		summarizeBy: none
+		sourceColumn: cacc
+
+		annotation SummarizationSetBy = Automatic
+
+	column lib1
+		dataType: string
+		lineageTag: 7eacef6a-d4ba-43ba-9da9-0cf942828b99
+		summarizeBy: none
+		sourceColumn: lib1
+
+		annotation SummarizationSetBy = Automatic
+
+	column mnt1
+		dataType: int64
+		formatString: 0
+		lineageTag: 39731700-1d4c-40a7-9c9a-fca8addbd9be
+		summarizeBy: sum
+		sourceColumn: mnt1
+
+		annotation SummarizationSetBy = Automatic
+
+	column tau1
+		dataType: double
+		lineageTag: 9ab89c87-640e-4821-a2b8-a51924d6c96b
+		summarizeBy: sum
+		sourceColumn: tau1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Bknom = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bknom"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

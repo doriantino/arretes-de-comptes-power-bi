@@ -1,0 +1,87 @@
+table Bkhcond
+	lineageTag: 11cfaaeb-01b6-4b9b-861d-9cd92e7cc17d
+
+	column cle
+		dataType: string
+		lineageTag: 2e4d09d7-ebbd-479f-a474-b372db75be65
+		summarizeBy: none
+		sourceColumn: cle
+
+		annotation SummarizationSetBy = Automatic
+
+	column dref
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 272bbe1a-e04a-40ca-a1f9-ea442ed37a77
+		summarizeBy: none
+		sourceColumn: dref
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column anva
+		dataType: string
+		lineageTag: 693c0010-6486-45e1-b6a1-c40bfe49d3ea
+		summarizeBy: none
+		sourceColumn: anva
+
+		annotation SummarizationSetBy = Automatic
+
+	column nova
+		dataType: string
+		lineageTag: 3f5a780b-85cc-4525-985b-73e1096e1b65
+		summarizeBy: none
+		sourceColumn: nova
+
+		annotation SummarizationSetBy = Automatic
+
+	column uti
+		dataType: string
+		lineageTag: de336654-19b7-4191-8554-b16e398df610
+		summarizeBy: none
+		sourceColumn: uti
+
+		annotation SummarizationSetBy = Automatic
+
+	column dmo
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 98bae4eb-f426-4927-81ec-8c293597303a
+		summarizeBy: none
+		sourceColumn: dmo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hmo
+		dataType: string
+		lineageTag: 7b8e57c4-9833-40d9-9a6f-dcd5b267162e
+		summarizeBy: none
+		sourceColumn: hmo
+
+		annotation SummarizationSetBy = Automatic
+
+	column nozone
+		dataType: int64
+		formatString: 0
+		lineageTag: 94bf2410-315b-4374-b054-bf6106dfa8e5
+		summarizeBy: sum
+		sourceColumn: nozone
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Bkhcond = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkhcond"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

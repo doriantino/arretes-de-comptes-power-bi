@@ -1,0 +1,121 @@
+table Evuti
+	lineageTag: 4a62ebe1-587b-4c96-8864-1934db44a3ab
+
+	column cuti
+		dataType: string
+		lineageTag: 9a7c5329-bc65-4c6b-8925-dee27e664ba0
+		summarizeBy: none
+		sourceColumn: cuti
+
+		annotation SummarizationSetBy = Automatic
+
+	column lib
+		dataType: string
+		lineageTag: 95da4f6d-2090-4a5b-a6dc-8ee715334e95
+		summarizeBy: none
+		sourceColumn: lib
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: string
+		lineageTag: 4429c399-cb13-409e-aa7b-9f8821fcca82
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column ges
+		dataType: string
+		lineageTag: 77721214-f0de-4f2e-a73d-8f18c0e6a3ec
+		summarizeBy: none
+		sourceColumn: ges
+
+		annotation SummarizationSetBy = Automatic
+
+	column cge
+		dataType: string
+		lineageTag: 29d1a488-a3c8-44a9-abae-45946d655bfe
+		summarizeBy: none
+		sourceColumn: cge
+
+		annotation SummarizationSetBy = Automatic
+
+	column cli
+		dataType: string
+		lineageTag: 7b16eb16-1676-4916-99fe-fe5de5751c1a
+		summarizeBy: none
+		sourceColumn: cli
+
+		annotation SummarizationSetBy = Automatic
+
+	column sus
+		dataType: string
+		lineageTag: 0a609655-7098-445c-a30e-9dee76364cf6
+		summarizeBy: none
+		sourceColumn: sus
+
+		annotation SummarizationSetBy = Automatic
+
+	column puti
+		dataType: string
+		lineageTag: 2735d0c6-e8ef-4d3c-8f10-0d9c96abcbe7
+		summarizeBy: none
+		sourceColumn: puti
+
+		annotation SummarizationSetBy = Automatic
+
+	column nif
+		dataType: string
+		lineageTag: d5cefce7-bdb8-46c3-b284-2a9d1154c4e6
+		summarizeBy: none
+		sourceColumn: nif
+
+		annotation SummarizationSetBy = Automatic
+
+	column dmdp
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c13d2f0d-3a33-42dd-8b37-c4878c04e24f
+		summarizeBy: none
+		sourceColumn: dmdp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dou
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d6e9dad3-d400-4376-85c7-0325e386abbd
+		summarizeBy: none
+		sourceColumn: dou
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ddlv
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d1b943ee-3c7d-4a9f-b4c9-9ee3c08b129b
+		summarizeBy: none
+		sourceColumn: ddlv
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Evuti = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Evuti"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

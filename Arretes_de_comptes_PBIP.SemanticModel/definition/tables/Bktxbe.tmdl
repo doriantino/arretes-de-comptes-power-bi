@@ -1,0 +1,32 @@
+table Bktxbe
+	lineageTag: 9ba10cdc-4d97-49fd-9cbf-600eba16e999
+
+	column cod
+		dataType: string
+		lineageTag: 1835d0bc-9eaa-4189-b8a8-600773887f51
+		summarizeBy: none
+		sourceColumn: cod
+
+		annotation SummarizationSetBy = Automatic
+
+	column lib
+		dataType: string
+		lineageTag: 348ef6d0-a3eb-4be5-8823-7bac28d1fe4e
+		summarizeBy: none
+		sourceColumn: lib
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Bktxbe = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bktxbe"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "0cecdd4e5945934b3f28",
+  "position": {
+    "x": 0,
+    "y": 0,
+    "z": 1,
+    "height": 104,
+    "width": 900,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "ACTE 3 · LE JUSTE PRIX · FISCALITÉ ET USURE",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#FFB600",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "TVA, retenue, usure : la banque est-elle en règle ?",
+                    "textStyle": {
+                      "fontSize": "20pt",
+                      "color": "#FFFFFF",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "TVA de 19,25 % sur les intérêts, commissions et frais ; retenue de 16,5 % sur les intérêts créditeurs ; taux effectif global plafonné au taux d'usure de 27 %.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#D9D9D9"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

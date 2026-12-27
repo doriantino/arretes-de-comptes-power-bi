@@ -1,0 +1,152 @@
+table bkhis
+	lineageTag: b21b967c-e4f9-4419-ae42-71959a6a6c67
+
+	column age
+		dataType: string
+		lineageTag: 091f8720-0490-40ad-869d-d0ed7f1d459a
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column dev
+		dataType: string
+		lineageTag: 4830ad24-95b5-4973-b75d-ff433646bd73
+		summarizeBy: none
+		sourceColumn: dev
+
+		annotation SummarizationSetBy = Automatic
+
+	column ncp
+		dataType: string
+		lineageTag: d5ad62a9-f108-415d-91db-913319ecb70f
+		summarizeBy: none
+		sourceColumn: ncp
+
+		annotation SummarizationSetBy = Automatic
+
+	column suf
+		dataType: string
+		lineageTag: d3c6c555-5178-43ae-871d-cea065122efe
+		summarizeBy: none
+		sourceColumn: suf
+
+		annotation SummarizationSetBy = Automatic
+
+	column dco
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 69dd45e9-c580-472c-853c-991c5209c0af
+		summarizeBy: none
+		sourceColumn: dco
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dva
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 22efd6f2-5cea-41b2-a8b3-3a6b27f8ecb2
+		summarizeBy: none
+		sourceColumn: dva
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ope
+		dataType: string
+		lineageTag: c554258f-8240-460b-9ab9-d057bdb8f888
+		summarizeBy: none
+		sourceColumn: ope
+
+		annotation SummarizationSetBy = Automatic
+
+	column mon
+		dataType: double
+		lineageTag: 996cc041-f204-4075-abea-b43a0eae53e2
+		summarizeBy: sum
+		sourceColumn: mon
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sen
+		dataType: string
+		lineageTag: 0fe45ce1-232d-4273-9517-328ac18ba6e1
+		summarizeBy: none
+		sourceColumn: sen
+
+		annotation SummarizationSetBy = Automatic
+
+	column pie
+		dataType: string
+		lineageTag: c31ffc07-ce0b-4457-b8ce-d9cfdffeaefa
+		summarizeBy: none
+		sourceColumn: pie
+
+		annotation SummarizationSetBy = Automatic
+
+	column exo
+		dataType: string
+		lineageTag: 7c1e6243-e591-4da8-b492-e9bbdfb98bf6
+		summarizeBy: none
+		sourceColumn: exo
+
+		annotation SummarizationSetBy = Automatic
+
+	column uti
+		dataType: string
+		lineageTag: b34628e2-c4fe-40f7-87aa-631d57181fe2
+		summarizeBy: none
+		sourceColumn: uti
+
+		annotation SummarizationSetBy = Automatic
+
+	column uta
+		dataType: string
+		lineageTag: 08f4b1cb-6e44-43dd-9241-9bdf52dfa463
+		summarizeBy: none
+		sourceColumn: uta
+
+		annotation SummarizationSetBy = Automatic
+
+	column mar
+		dataType: string
+		lineageTag: 43d16b18-5203-4847-add8-a5ba35b1ef14
+		summarizeBy: none
+		sourceColumn: mar
+
+		annotation SummarizationSetBy = Automatic
+
+	column eve
+		dataType: string
+		lineageTag: 26d55ab8-16d1-479c-b1de-c974e0082755
+		summarizeBy: none
+		sourceColumn: eve
+
+		annotation SummarizationSetBy = Automatic
+
+	column utf
+		dataType: string
+		lineageTag: acc4933e-280c-4eed-a423-153e568a10b5
+		summarizeBy: none
+		sourceColumn: utf
+
+		annotation SummarizationSetBy = Automatic
+
+	partition bkhis = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("bkhis"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

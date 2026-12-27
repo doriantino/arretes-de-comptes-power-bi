@@ -1,0 +1,102 @@
+/// Source externe à Amplitude : journal des traitements d'arrêté (lancements automatiques et manuels). Table hors dictionnaire Amplitude, fournie à côté des extractions.
+table ext_traitement
+	lineageTag: 27db8587-17f8-4144-8bed-467a1c50a366
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4d19d8e1-53e2-4445-9d1d-6f9e3a39b99f
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column heure
+		dataType: string
+		lineageTag: 812ddab3-c85b-4ad0-98c1-5f6da6f32cd9
+		summarizeBy: none
+		sourceColumn: heure
+
+		annotation SummarizationSetBy = Automatic
+
+	column nprg
+		dataType: string
+		lineageTag: b5a87150-f8dc-4fd5-b336-626fb88c1208
+		summarizeBy: none
+		sourceColumn: nprg
+
+		annotation SummarizationSetBy = Automatic
+
+	column cuti
+		dataType: string
+		lineageTag: def3f0a9-6263-4c5f-9cee-47b620ac28ed
+		summarizeBy: none
+		sourceColumn: cuti
+
+		annotation SummarizationSetBy = Automatic
+
+	column mode
+		dataType: string
+		lineageTag: 9108b316-fcf0-434e-99f8-acf5e9a5ea51
+		summarizeBy: none
+		sourceColumn: mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column annee
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b2a31db-3138-4550-96fe-cea757fc6e71
+		summarizeBy: sum
+		sourceColumn: annee
+
+		annotation SummarizationSetBy = Automatic
+
+	column mois
+		dataType: int64
+		formatString: 0
+		lineageTag: ed4c3caa-d2bf-40d7-9a9f-e20ef3171b01
+		summarizeBy: sum
+		sourceColumn: mois
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: string
+		lineageTag: da906e62-887a-415f-a0fe-87190dab5b7e
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column ncp
+		dataType: string
+		lineageTag: 7e722d26-d39c-43be-aacd-3eb8366ca9c9
+		summarizeBy: none
+		sourceColumn: ncp
+
+		annotation SummarizationSetBy = Automatic
+
+	column motif
+		dataType: string
+		lineageTag: deb04d29-9a47-4f99-9adc-ca636fbae2d3
+		summarizeBy: none
+		sourceColumn: motif
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ext_traitement = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("ext_traitement"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

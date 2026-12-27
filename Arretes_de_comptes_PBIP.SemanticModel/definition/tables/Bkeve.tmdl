@@ -1,0 +1,253 @@
+table Bkeve
+	lineageTag: def755e9-83e2-4b8d-8dbe-051af5b3ecc2
+
+	column age
+		dataType: string
+		lineageTag: 5ecebda5-90fa-4176-ab8f-e7d1cf9694b4
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column ope
+		dataType: string
+		lineageTag: 852e93d3-48d7-43a2-ad90-c15808449f39
+		summarizeBy: none
+		sourceColumn: ope
+
+		annotation SummarizationSetBy = Automatic
+
+	column eve
+		dataType: string
+		lineageTag: ff7155ce-53a2-45dd-a954-a094a6fbf3ee
+		summarizeBy: none
+		sourceColumn: eve
+
+		annotation SummarizationSetBy = Automatic
+
+	column dco
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: eec57d16-1d46-40dd-9788-52a15a5ce02b
+		summarizeBy: none
+		sourceColumn: dco
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column age1
+		dataType: string
+		lineageTag: 9377a3eb-06ad-47a3-8920-7935f41de977
+		summarizeBy: none
+		sourceColumn: age1
+
+		annotation SummarizationSetBy = Automatic
+
+	column dev1
+		dataType: string
+		lineageTag: f5684c73-e683-4d32-84ff-feb65de35e1c
+		summarizeBy: none
+		sourceColumn: dev1
+
+		annotation SummarizationSetBy = Automatic
+
+	column ncp1
+		dataType: string
+		lineageTag: 74daed2d-9de4-445a-98c2-9db1593f4568
+		summarizeBy: none
+		sourceColumn: ncp1
+
+		annotation SummarizationSetBy = Automatic
+
+	column suf1
+		dataType: string
+		lineageTag: adb4b179-295b-465b-936c-49e93ffe20ba
+		summarizeBy: none
+		sourceColumn: suf1
+
+		annotation SummarizationSetBy = Automatic
+
+	column age2
+		dataType: string
+		lineageTag: 719a6dd7-326b-437b-9e46-851c6314f760
+		summarizeBy: none
+		sourceColumn: age2
+
+		annotation SummarizationSetBy = Automatic
+
+	column dev2
+		dataType: string
+		lineageTag: d3fdd6f5-283b-4b45-ab87-e8be41673762
+		summarizeBy: none
+		sourceColumn: dev2
+
+		annotation SummarizationSetBy = Automatic
+
+	column ncp2
+		dataType: string
+		lineageTag: dddae3ba-d9ac-4a5c-9368-1c5b016df106
+		summarizeBy: none
+		sourceColumn: ncp2
+
+		annotation SummarizationSetBy = Automatic
+
+	column suf2
+		dataType: string
+		lineageTag: 64d7c678-f0ee-43f5-a0e2-07f8085bab09
+		summarizeBy: none
+		sourceColumn: suf2
+
+		annotation SummarizationSetBy = Automatic
+
+	column mon1
+		dataType: double
+		lineageTag: 33a226ce-aa66-4488-b4f2-f4fac4147803
+		summarizeBy: sum
+		sourceColumn: mon1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dva1
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 51e345f7-8314-463a-b277-12ed68225827
+		summarizeBy: none
+		sourceColumn: dva1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column mon2
+		dataType: double
+		lineageTag: 439c973d-00e6-43f7-9318-fc3bdc54f86e
+		summarizeBy: sum
+		sourceColumn: mon2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dva2
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: adfd364b-677a-42f8-82fb-caab252b8f05
+		summarizeBy: none
+		sourceColumn: dva2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column vicl
+		dataType: string
+		lineageTag: 177e72b6-7649-4629-94f7-659ef09370d5
+		summarizeBy: none
+		sourceColumn: vicl
+
+		annotation SummarizationSetBy = Automatic
+
+	column nche
+		dataType: string
+		lineageTag: 333164c3-434e-411c-80f1-2243fba5aadf
+		summarizeBy: none
+		sourceColumn: nche
+
+		annotation SummarizationSetBy = Automatic
+
+	column eta
+		dataType: string
+		lineageTag: d0e609d2-f27d-411a-a5f1-d291896f988e
+		summarizeBy: none
+		sourceColumn: eta
+
+		annotation SummarizationSetBy = Automatic
+
+	column eveo
+		dataType: string
+		lineageTag: ac84e42c-961f-4e1c-ac6d-2fded76c9c86
+		summarizeBy: none
+		sourceColumn: eveo
+
+		annotation SummarizationSetBy = Automatic
+
+	column uti
+		dataType: string
+		lineageTag: 6a6a077d-1f83-45af-a542-fece7dca46a2
+		summarizeBy: none
+		sourceColumn: uti
+
+		annotation SummarizationSetBy = Automatic
+
+	column uta
+		dataType: string
+		lineageTag: a688acd2-23fe-43c0-948a-8ad0b8744164
+		summarizeBy: none
+		sourceColumn: uta
+
+		annotation SummarizationSetBy = Automatic
+
+	column agee
+		dataType: string
+		lineageTag: 0936bafa-18be-474e-8fe9-9cdb0505eff5
+		summarizeBy: none
+		sourceColumn: agee
+
+		annotation SummarizationSetBy = Automatic
+
+	column deve
+		dataType: string
+		lineageTag: 98387858-84d7-4301-9446-7caf820cdc12
+		summarizeBy: none
+		sourceColumn: deve
+
+		annotation SummarizationSetBy = Automatic
+
+	column ncpe
+		dataType: string
+		lineageTag: 3fc7bdee-1345-4436-a4ba-09a5cffa3745
+		summarizeBy: none
+		sourceColumn: ncpe
+
+		annotation SummarizationSetBy = Automatic
+
+	column sufe
+		dataType: string
+		lineageTag: e1696d66-9bc7-4f54-8fd5-934d0daa7bab
+		summarizeBy: none
+		sourceColumn: sufe
+
+		annotation SummarizationSetBy = Automatic
+
+	column hsai
+		dataType: string
+		lineageTag: fa9668ca-693f-4555-854f-318d32e8d29f
+		summarizeBy: none
+		sourceColumn: hsai
+
+		annotation SummarizationSetBy = Automatic
+
+	column orig
+		dataType: string
+		lineageTag: 073012e1-5b4c-4c57-aab1-33fa58631036
+		summarizeBy: none
+		sourceColumn: orig
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Bkeve = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkeve"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

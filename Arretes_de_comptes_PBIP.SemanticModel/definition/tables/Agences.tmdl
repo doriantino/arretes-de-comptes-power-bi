@@ -1,0 +1,18 @@
+/// Agences du réseau tirées de la nomenclature Bknom (ctab 001), siège 00099 exclu. Champs d'origine : cacc (code agence) et lib1 (libellé).
+table Agences
+	lineageTag: 18bfa7ce-72c9-4706-bce3-39e2729c9109
+
+	column cacc
+		lineageTag: 972d463a-6607-4dab-8a31-300c9d2badd1
+		isNameInferred
+		sourceColumn: [cacc]
+
+	column lib1
+		lineageTag: 08a2d7dd-041f-4190-82d2-a84bbf9307e2
+		isNameInferred
+		sourceColumn: [lib1]
+
+	partition Agences = calculated
+		mode: import
+		source = SELECTCOLUMNS ( FILTER ( Bknom, Bknom[ctab] = "001" && Bknom[cacc] <> "00099" ), "cacc", Bknom[cacc], "lib1", Bknom[lib1] )
+

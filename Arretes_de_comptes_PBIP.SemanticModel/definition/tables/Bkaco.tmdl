@@ -1,0 +1,236 @@
+table Bkaco
+	lineageTag: 63798a21-9891-4a91-897b-b4d886677647
+
+	column ban
+		dataType: string
+		lineageTag: ea855ec8-b94c-4307-8291-4994e8f63663
+		summarizeBy: none
+		sourceColumn: ban
+
+		annotation SummarizationSetBy = Automatic
+
+	column pro
+		dataType: string
+		lineageTag: 14bdc173-a467-4894-a85c-b96146cca812
+		summarizeBy: none
+		sourceColumn: pro
+
+		annotation SummarizationSetBy = Automatic
+
+	column cha
+		dataType: string
+		lineageTag: e3adfe14-3cee-4578-9c85-504e0639cffa
+		summarizeBy: none
+		sourceColumn: cha
+
+		annotation SummarizationSetBy = Automatic
+
+	column cli
+		dataType: string
+		lineageTag: f7b44efe-de1c-4ecf-bef4-a87f1a121576
+		summarizeBy: none
+		sourceColumn: cli
+
+		annotation SummarizationSetBy = Automatic
+
+	column ncp
+		dataType: string
+		lineageTag: 0189f818-9a87-4ce4-b5b6-91b9fb6bc4e1
+		summarizeBy: none
+		sourceColumn: ncp
+
+		annotation SummarizationSetBy = Automatic
+
+	column suf
+		dataType: string
+		lineageTag: fc7ef18f-dbab-43c9-8529-bbfe7035ea50
+		summarizeBy: none
+		sourceColumn: suf
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: string
+		lineageTag: c3f8a938-7624-4198-9aab-460df92b5031
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column dev
+		dataType: string
+		lineageTag: 8ce96229-9168-4485-92cd-730ea8a05baa
+		summarizeBy: none
+		sourceColumn: dev
+
+		annotation SummarizationSetBy = Automatic
+
+	column lien
+		dataType: string
+		lineageTag: 605ed9c0-4e07-46d8-aee7-c7794a452578
+		summarizeBy: none
+		sourceColumn: lien
+
+		annotation SummarizationSetBy = Automatic
+
+	column ffa
+		dataType: string
+		lineageTag: b7984109-f380-46a5-b30e-b1e2e462a507
+		summarizeBy: none
+		sourceColumn: ffa
+
+		annotation SummarizationSetBy = Automatic
+
+	column cmo
+		dataType: string
+		lineageTag: e9b636f7-1146-4153-8724-78a61467788f
+		summarizeBy: none
+		sourceColumn: cmo
+
+		annotation SummarizationSetBy = Automatic
+
+	column cde
+		dataType: string
+		lineageTag: 9a89853e-2dea-4ef5-b9e9-a7e3645c4a61
+		summarizeBy: none
+		sourceColumn: cde
+
+		annotation SummarizationSetBy = Automatic
+
+	column txb
+		dataType: string
+		lineageTag: 58020f72-3729-4c18-8bb5-7a4946f2a0e4
+		summarizeBy: none
+		sourceColumn: txb
+
+		annotation SummarizationSetBy = Automatic
+
+	column ttxb
+		dataType: string
+		lineageTag: fe8ebbb8-41eb-428b-890d-a39c2905c897
+		summarizeBy: none
+		sourceColumn: ttxb
+
+		annotation SummarizationSetBy = Automatic
+
+	column tffa
+		dataType: string
+		lineageTag: 45aca894-9d34-4fc4-9550-ea2e3419aad7
+		summarizeBy: none
+		sourceColumn: tffa
+
+		annotation SummarizationSetBy = Automatic
+
+	column tcde
+		dataType: string
+		lineageTag: 1eca0831-54f7-4fca-b758-4452d95897f7
+		summarizeBy: none
+		sourceColumn: tcde
+
+		annotation SummarizationSetBy = Automatic
+
+	column tcmo
+		dataType: string
+		lineageTag: 5f23c8a6-b2de-464a-9cca-e8df7bf95875
+		summarizeBy: none
+		sourceColumn: tcmo
+
+		annotation SummarizationSetBy = Automatic
+
+	column ticr
+		dataType: string
+		lineageTag: 95d1897e-2705-49f2-acbc-3160b638f308
+		summarizeBy: none
+		sourceColumn: ticr
+
+		annotation SummarizationSetBy = Automatic
+
+	column tusr
+		dataType: string
+		lineageTag: 979a4244-a146-4206-801b-966ebc3bfd7f
+		summarizeBy: none
+		sourceColumn: tusr
+
+		annotation SummarizationSetBy = Automatic
+
+	column cuti
+		dataType: string
+		lineageTag: 6dead12f-4b33-492a-881a-e421c627d529
+		summarizeBy: none
+		sourceColumn: cuti
+
+		annotation SummarizationSetBy = Automatic
+
+	column dou
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 09bd0455-5876-4c5f-b457-6124ddc719d8
+		summarizeBy: none
+		sourceColumn: dou
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dmo
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d964d928-9aa3-4ca0-a912-c2d64a2fe866
+		summarizeBy: none
+		sourceColumn: dmo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column txmind
+		dataType: string
+		lineageTag: 01c25249-94b8-4daf-8649-22d76d795b8e
+		summarizeBy: none
+		sourceColumn: txmind
+
+		annotation SummarizationSetBy = Automatic
+
+	column seuil_fr
+		dataType: double
+		lineageTag: cf367403-3f2c-4c36-a07a-8e4164b91c90
+		summarizeBy: sum
+		sourceColumn: seuil_fr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column seuil_idb
+		dataType: double
+		lineageTag: e18bdced-cb09-46bb-968d-988cb8c5289d
+		summarizeBy: sum
+		sourceColumn: seuil_idb
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column min_pdb
+		dataType: double
+		lineageTag: 8b6411ef-7e62-4a9a-b522-75df0143f3a9
+		summarizeBy: sum
+		sourceColumn: min_pdb
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Bkaco = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkaco"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

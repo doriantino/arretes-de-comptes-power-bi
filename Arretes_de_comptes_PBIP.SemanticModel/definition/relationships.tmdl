@@ -1,0 +1,61 @@
+relationship AutoDetected_3ab3c5f2-f11c-4e4c-80a3-bd6a33315009
+	fromColumn: Bkdar.cha
+	toColumn: Bkchap.cha
+
+relationship Bkautc_Bkcom
+	fromColumn: Bkautc.Cle_Compte
+	toColumn: Bkcom.Cle_Compte
+
+relationship Bksld_Bkcom
+	fromColumn: Bksld.Cle_Compte
+	toColumn: Bkcom.Cle_Compte
+
+relationship Bkcom_bkcli
+	fromColumn: Bkcom.cli
+	toColumn: bkcli.cli
+
+relationship Bkautc_Evuti_valideur
+	fromColumn: Bkautc.uta
+	toColumn: Evuti.cuti
+
+relationship Bkcom_age_Agences_cacc
+	fromColumn: Bkcom.age
+	toColumn: Agences.cacc
+
+relationship Bkcom_cha_Bkchap_cha
+	fromColumn: Bkcom.cha
+	toColumn: Bkchap.cha
+
+relationship 'Bksld fin de mois_Cle_Compte_Bkcom_Cle_Compte'
+	fromColumn: 'Bksld fin de mois'.Cle_Compte
+	toColumn: Bkcom.Cle_Compte
+
+relationship 981253f5-1d73-48b3-acd7-5beb9707eb1b
+	fromColumn: bkhis.ncp
+	toColumn: Bkcom.ncp
+
+relationship d372426e-1dee-4c1b-8711-e865b3b47c32
+	isActive: false
+	fromColumn: Bkeve.ncp1
+	toColumn: Bkcom.ncp
+
+relationship c26ee2ad-4a05-467f-954c-8c14fd9b5972
+	isActive: false
+	fromColumn: Bkdar.ncp
+	toColumn: Bkcom.ncp
+
+relationship a55bcd43-b59f-46d1-a1bf-d4084971e0f0
+	isActive: false
+	fromColumn: Bkaco.ncp
+	toColumn: Bkcom.ncp
+
+relationship 8d2ef970-3a6a-4dbf-9944-7128d0c7e3fb
+	isActive: false
+	fromColumn: bkhis.dco
+	toColumn: Calendrier.Date
+
+relationship 2ceb5f1e-cb04-4f2f-b47e-77d43cb0efea
+	isActive: false
+	fromColumn: Bkeve.dco
+	toColumn: Calendrier.Date
+

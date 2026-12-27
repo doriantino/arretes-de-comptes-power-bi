@@ -1,0 +1,82 @@
+{
+  "name": "Banque du Littoral · orange",
+  "dataColors": [
+    "#D04A02",
+    "#EB8C00",
+    "#FFB600",
+    "#DB536A",
+    "#E0301E",
+    "#2D2D2D",
+    "#6E6E6E",
+    "#A32020",
+    "#602320",
+    "#E669A2"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#2D2D2D",
+  "tableAccent": "#D04A02",
+  "good": "#4CAF50",
+  "neutral": "#FFB600",
+  "bad": "#E0301E",
+  "maximum": "#D04A02",
+  "center": "#FFB600",
+  "minimum": "#FFF3E0",
+  "textClasses": {
+    "callout": {
+      "fontSize": 24,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#2D2D2D"
+    },
+    "title": {
+      "fontSize": 14,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#2D2D2D"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#2D2D2D"
+    },
+    "label": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI",
+      "color": "#6E6E6E"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E6E0DA"
+              }
+            },
+            "radius": 10
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F5F2EF"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

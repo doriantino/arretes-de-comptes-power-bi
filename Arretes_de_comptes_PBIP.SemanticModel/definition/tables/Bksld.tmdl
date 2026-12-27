@@ -1,0 +1,104 @@
+table Bksld
+	lineageTag: 2f9fb784-7568-4637-9d09-447ae4aeedbb
+
+	column age
+		dataType: string
+		lineageTag: 16e21b20-c42a-4538-9ab8-d337a3c8efec
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column dev
+		dataType: string
+		lineageTag: 859dfce7-6c0b-435d-9076-7568718cc1f2
+		summarizeBy: none
+		sourceColumn: dev
+
+		annotation SummarizationSetBy = Automatic
+
+	column ncp
+		dataType: string
+		lineageTag: 9a137598-c2dc-4b0b-980d-3f5ed34c7162
+		summarizeBy: none
+		sourceColumn: ncp
+
+		annotation SummarizationSetBy = Automatic
+
+	column suf
+		dataType: string
+		lineageTag: 736c4eeb-a9b2-4c18-901b-be5724a5c5e2
+		summarizeBy: none
+		sourceColumn: suf
+
+		annotation SummarizationSetBy = Automatic
+
+	column dco
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5bee2015-0a61-4a59-9721-2fe4fa60c798
+		summarizeBy: none
+		sourceColumn: dco
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column sde
+		dataType: double
+		lineageTag: 77cee7a6-a835-47c5-93f0-6a6cbf97527a
+		summarizeBy: sum
+		sourceColumn: sde
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sdval
+		dataType: double
+		lineageTag: 3c8c7140-c896-4b79-8f8d-5378d4e315bb
+		summarizeBy: sum
+		sourceColumn: sdval
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mvtd
+		dataType: double
+		lineageTag: 70da0154-73fc-4eaa-a98c-0f2f1da19400
+		summarizeBy: sum
+		sourceColumn: mvtd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mvtc
+		dataType: double
+		lineageTag: bcb8b402-6481-4ac9-b024-7cfda7145603
+		summarizeBy: sum
+		sourceColumn: mvtc
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Cle_Compte = Bksld[age] & "-" & Bksld[dev] & "-" & Bksld[ncp] & "-" & Bksld[suf]
+		dataType: string
+		isHidden
+		lineageTag: c07769db-cbef-4b2b-9e55-8a2e9b2d50de
+
+	partition Bksld = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bksld"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

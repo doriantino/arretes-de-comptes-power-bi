@@ -1,0 +1,63 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "a1c0de7e1d0e1a1p0018",
+  "displayName": "6.3 Forçages, conflits d'intérêts et auto-validations",
+  "displayOption": "FitToWidth",
+  "height": 1719,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F7'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F7'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "5ba224074ecdc193b032",
+      "target": "b11b376766943891bdf1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "22e58c830be3f7e6d69f",
+      "target": "b11b376766943891bdf1",
+      "type": "NoFilter"
+    }
+  ]
+}

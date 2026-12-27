@@ -1,0 +1,63 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "a1c0de7e1d0e1a1p0014",
+  "displayName": "5.2 Produits, TVA et comptabilité",
+  "displayOption": "FitToWidth",
+  "height": 1719,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F7'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F7'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "c091dec07b060206e38d",
+      "target": "b2e50b3ee5da9ce8a570",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ff30948d0a7b52b4af08",
+      "target": "b2e50b3ee5da9ce8a570",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+table bkcli
+	lineageTag: daf96ce8-08eb-41fb-a2e4-92ddca4f737a
+
+	column cli
+		dataType: string
+		lineageTag: 3a783afc-0c41-473f-94b6-6227e939ffe6
+		summarizeBy: none
+		sourceColumn: cli
+
+		annotation SummarizationSetBy = Automatic
+
+	column nom
+		dataType: string
+		lineageTag: 409aa13b-81bb-4b74-9b6c-b07d6dd2a52a
+		summarizeBy: none
+		sourceColumn: nom
+
+		annotation SummarizationSetBy = Automatic
+
+	column tcli
+		dataType: string
+		lineageTag: 20e07b20-586b-46d7-aba5-53ad9aa6d5f0
+		summarizeBy: none
+		sourceColumn: tcli
+
+		annotation SummarizationSetBy = Automatic
+
+	column seg
+		dataType: string
+		lineageTag: 36387944-56e2-4dce-8f80-32525b8946b3
+		summarizeBy: none
+		sourceColumn: seg
+
+		annotation SummarizationSetBy = Automatic
+
+	column ges
+		dataType: string
+		lineageTag: 5c92038f-1214-44b2-82d2-1c31db5341b3
+		summarizeBy: none
+		sourceColumn: ges
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: string
+		lineageTag: 68b22904-7b4a-488d-bf17-068be4408c14
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column tax
+		dataType: string
+		lineageTag: f49f7adb-52df-47ac-b6d1-daf550eaa1c9
+		summarizeBy: none
+		sourceColumn: tax
+
+		annotation SummarizationSetBy = Automatic
+
+	column dou
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: eb74c00c-96aa-47ee-bb78-21aa984dc4f2
+		summarizeBy: none
+		sourceColumn: dou
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Libellé de bkcli.tcli selon les valeurs du dictionnaire officiel (1 Particulier, 2 Société, 3 Entreprise individuelle).
+	column 'Type de client' = SWITCH ( bkcli[tcli], "1", "Particulier", "2", "Société", "3", "Entreprise individuelle" )
+		dataType: string
+		lineageTag: 0ab0a854-5548-40be-a5f3-bef2a06b9d0b
+
+	partition bkcli = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("bkcli"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

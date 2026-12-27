@@ -1,0 +1,79 @@
+/// Source externe à Amplitude : registre des décisions de la direction (conditions, grilles, dérogations). Table hors dictionnaire Amplitude, fournie à côté des extractions.
+table ext_decision
+	lineageTag: 9cd89e56-d617-4ab0-b654-d1669bc706fc
+
+	column id
+		dataType: string
+		lineageTag: 6b97b53d-9ef9-40a2-990b-ffda848e73ab
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_dec
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 89d9bb49-b8a0-45d6-b1ef-8058178341e8
+		summarizeBy: none
+		sourceColumn: date_dec
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column date_effet
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f42ede8e-966e-4978-b476-0a08498d25fc
+		summarizeBy: none
+		sourceColumn: date_effet
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column organe
+		dataType: string
+		lineageTag: b9f79b58-e48f-4699-a274-3a6eac3baa4e
+		summarizeBy: none
+		sourceColumn: organe
+
+		annotation SummarizationSetBy = Automatic
+
+	column type
+		dataType: string
+		lineageTag: 1115df68-bec7-402e-9348-e765543cae6e
+		summarizeBy: none
+		sourceColumn: type
+
+		annotation SummarizationSetBy = Automatic
+
+	column cle
+		dataType: string
+		lineageTag: c3999fa2-ac0e-43b6-95e0-37a8bf574bed
+		summarizeBy: none
+		sourceColumn: cle
+
+		annotation SummarizationSetBy = Automatic
+
+	column objet
+		dataType: string
+		lineageTag: a164dd18-b2de-4d93-8c93-ec300a04b2ae
+		summarizeBy: none
+		sourceColumn: objet
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ext_decision = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("ext_decision"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

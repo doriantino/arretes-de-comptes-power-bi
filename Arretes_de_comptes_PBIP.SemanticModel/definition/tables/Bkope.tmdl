@@ -1,0 +1,56 @@
+table Bkope
+	lineageTag: 9661dd24-33a0-4006-879c-d73abd623e45
+
+	column age
+		dataType: string
+		lineageTag: 04a5b480-05c0-4895-a797-b957d0e3ef43
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column ope
+		dataType: string
+		lineageTag: 9997e3bd-4340-4842-8718-b0d3acbf4658
+		summarizeBy: none
+		sourceColumn: ope
+
+		annotation SummarizationSetBy = Automatic
+
+	column lib
+		dataType: string
+		lineageTag: b0afd30f-ac89-462b-a274-f57a0de90c06
+		summarizeBy: none
+		sourceColumn: lib
+
+		annotation SummarizationSetBy = Automatic
+
+	column csen
+		dataType: string
+		lineageTag: 663346e2-2201-4c3d-a652-efacaf002b6e
+		summarizeBy: none
+		sourceColumn: csen
+
+		annotation SummarizationSetBy = Automatic
+
+	column exod
+		dataType: string
+		lineageTag: 286ca87c-0626-42aa-b06b-9ce3e2315100
+		summarizeBy: none
+		sourceColumn: exod
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Bkope = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkope"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,1784 @@
+/// Mesures de l'Acte 4 · Les faveurs (contrôles M4 : conditions, dérogations, profils, fusions).
+table 'Mesures Act4'
+	lineageTag: a58196f4-0294-5659-8759-cbeb2f938018
+
+	/// Conditions tarifaires en place à la date d'étude, tous niveaux (banque, chapitre, profil, client, compte).
+	measure 'M4-01 Nb conditions tarifaires' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Conds = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			RETURN COUNTROWS ( Conds ) + 0
+		formatString: #,0
+		displayFolder: Inventaire
+		lineageTag: 3274611d-36a2-4832-a1bf-9debe688ae56
+
+	/// Conditions posées au niveau d'un client ou d'un compte : elles remplacent la grille générale.
+	measure 'M4-01 Nb dérogations' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Der = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( Bkaco[cli] <> "" || Bkaco[ncp] <> "" ) && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			RETURN COUNTROWS ( Der ) + 0
+		formatString: #,0
+		displayFolder: Inventaire
+		lineageTag: 31e25b48-2a76-431b-9b58-d00e9b3ef54f
+
+	measure 'M4-01 Nb dérogations niveau compte' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Der = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( Bkaco[cli] <> "" || Bkaco[ncp] <> "" ) && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			RETURN COUNTROWS ( FILTER ( Der, Bkaco[ncp] <> "" ) ) + 0
+		formatString: #,0
+		displayFolder: Inventaire
+		lineageTag: 7839edb7-988f-4828-b16f-e98f45f92dee
+
+	measure 'M4-01 Nb dérogations niveau client' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Der = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( Bkaco[cli] <> "" || Bkaco[ncp] <> "" ) && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			RETURN COUNTROWS ( FILTER ( Der, Bkaco[ncp] = "" ) ) + 0
+		formatString: #,0
+		displayFolder: Inventaire
+		lineageTag: ecd8d505-1286-4c46-8abe-64de058391f2
+
+	/// Conditions de niveau banque, chapitre ou profil : la grille générale.
+	measure 'M4-01 Nb conditions générales' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Conds = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			RETURN COUNTROWS ( FILTER ( Conds, Bkaco[cli] = "" && Bkaco[ncp] = "" ) ) + 0
+		formatString: #,0
+		displayFolder: Inventaire
+		lineageTag: b85df191-a179-4a7f-bce7-a90cc6efd833
+
+	measure 'M4-02 Nb comptes ouverts' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Ouverts = FILTER ( Bkcom, Bkcom[dou] <= FinPeriode && ( Bkcom[cfe] = "N" || Bkcom[dfe] > FinPeriode ) )
+			VAR NcpDer = SELECTCOLUMNS ( FILTER ( ALL ( Bkaco ), Bkaco[ncp] <> "" && Bkaco[dou] <= FinPeriode ), "n", Bkaco[ncp] )
+			VAR CliDer = SELECTCOLUMNS ( FILTER ( ALL ( Bkaco ), Bkaco[ncp] = "" && Bkaco[cli] <> "" && Bkaco[dou] <= FinPeriode ), "c", Bkaco[cli] )
+			VAR SousDer = FILTER ( Ouverts, Bkcom[ncp] IN NcpDer || Bkcom[cli] IN CliDer )
+			RETURN COUNTROWS ( Ouverts ) + 0
+		formatString: #,0
+		displayFolder: Inventaire
+		lineageTag: 0b7794bd-b24a-45f8-a081-8ce618d9bad8
+
+	/// Comptes ouverts dont la condition appliquée est une dérogation (niveau compte, sinon niveau client).
+	measure 'M4-02 Nb comptes sous dérogation' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Ouverts = FILTER ( Bkcom, Bkcom[dou] <= FinPeriode && ( Bkcom[cfe] = "N" || Bkcom[dfe] > FinPeriode ) )
+			VAR NcpDer = SELECTCOLUMNS ( FILTER ( ALL ( Bkaco ), Bkaco[ncp] <> "" && Bkaco[dou] <= FinPeriode ), "n", Bkaco[ncp] )
+			VAR CliDer = SELECTCOLUMNS ( FILTER ( ALL ( Bkaco ), Bkaco[ncp] = "" && Bkaco[cli] <> "" && Bkaco[dou] <= FinPeriode ), "c", Bkaco[cli] )
+			VAR SousDer = FILTER ( Ouverts, Bkcom[ncp] IN NcpDer || Bkcom[cli] IN CliDer )
+			RETURN COUNTROWS ( SousDer ) + 0
+		formatString: #,0
+		displayFolder: Inventaire
+		lineageTag: 056c896e-63d8-4aad-ade0-d179e525fc14
+
+	measure 'M4-02 Part des comptes sous dérogation' = DIVIDE ( [M4-02 Nb comptes sous dérogation], [M4-02 Nb comptes ouverts] )
+		formatString: 0.0 %
+		displayFolder: Inventaire
+		lineageTag: 0a2ebd8e-035d-4190-96e4-ae4af55774f4
+
+	/// Dérogations sans aucune modification depuis plus de 12 mois à la date d'étude.
+	measure 'M4-03 Nb dérogations jamais revues' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Der = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( Bkaco[cli] <> "" || Bkaco[ncp] <> "" ) && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Hist = SELECTCOLUMNS ( FILTER ( ALL ( Bkhcond[cle], Bkhcond[uti], Bkhcond[dmo] ), Bkhcond[dmo] <= FinPeriode ), "k", Bkhcond[cle], "u", Bkhcond[uti], "d", Bkhcond[dmo] )
+			VAR Revues =
+			    ADDCOLUMNS (
+			        Der,
+			        "@revue",
+			            VAR k = LEFT ( Bkaco[age] & "     ", 5 ) & LEFT ( Bkaco[dev] & "   ", 3 ) & "   " & Bkaco[ban] & IF ( Bkaco[cli] & Bkaco[ncp] & Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[pro] & "   ", 3 ) & IF ( Bkaco[ncp] & Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[cli] & "               ", 15 ) & IF ( Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[ncp] & "           ", 11 ) & IF ( Bkaco[cha] <> "", LEFT ( Bkaco[suf] & "  ", 2 ) & Bkaco[cha], Bkaco[suf] ), Bkaco[ncp] ), Bkaco[cli] ), Bkaco[pro] )
+			            VAR h = MAXX ( FILTER ( Hist, [k] = k ), [d] )
+			            RETURN IF ( Bkaco[dmo] <= FinPeriode, Bkaco[dmo], IF ( ISBLANK ( h ), Bkaco[dou], h ) )
+			    )
+			RETURN COUNTROWS ( FILTER ( Revues, [@revue] < FinPeriode - 365 ) ) + 0
+		formatString: #,0
+		displayFolder: Revue
+		lineageTag: 2e6cca72-7a1d-433f-b549-5b00dc278cb0
+
+	measure 'M4-03 Part des dérogations jamais revues' = DIVIDE ( [M4-03 Nb dérogations jamais revues], [M4-01 Nb dérogations] )
+		formatString: 0.0 %
+		displayFolder: Revue
+		lineageTag: 6fefb392-cf31-462e-aca6-30e074e5aaf6
+
+	/// Nombre moyen de jours depuis la dernière modification des dérogations.
+	measure 'M4-03 Ancienneté moyenne de la dernière revue' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Der = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( Bkaco[cli] <> "" || Bkaco[ncp] <> "" ) && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Hist = SELECTCOLUMNS ( FILTER ( ALL ( Bkhcond[cle], Bkhcond[uti], Bkhcond[dmo] ), Bkhcond[dmo] <= FinPeriode ), "k", Bkhcond[cle], "u", Bkhcond[uti], "d", Bkhcond[dmo] )
+			VAR Revues =
+			    ADDCOLUMNS (
+			        Der,
+			        "@revue",
+			            VAR k = LEFT ( Bkaco[age] & "     ", 5 ) & LEFT ( Bkaco[dev] & "   ", 3 ) & "   " & Bkaco[ban] & IF ( Bkaco[cli] & Bkaco[ncp] & Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[pro] & "   ", 3 ) & IF ( Bkaco[ncp] & Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[cli] & "               ", 15 ) & IF ( Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[ncp] & "           ", 11 ) & IF ( Bkaco[cha] <> "", LEFT ( Bkaco[suf] & "  ", 2 ) & Bkaco[cha], Bkaco[suf] ), Bkaco[ncp] ), Bkaco[cli] ), Bkaco[pro] )
+			            VAR h = MAXX ( FILTER ( Hist, [k] = k ), [d] )
+			            RETURN IF ( Bkaco[dmo] <= FinPeriode, Bkaco[dmo], IF ( ISBLANK ( h ), Bkaco[dou], h ) )
+			    )
+			RETURN AVERAGEX ( Revues, FinPeriode - [@revue] )
+		formatString: #,0
+		displayFolder: Revue
+		lineageTag: 8ae158ac-01c2-43b0-adf8-a42a7fba4180
+
+	/// Dérogations toujours paramétrées alors que la décision prévoyait leur fin avant la date d'étude.
+	measure 'M4-04 Nb dérogations expirées encore actives' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Der = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( Bkaco[cli] <> "" || Bkaco[ncp] <> "" ) && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Fins = CALCULATETABLE ( VALUES ( ext_decision[cle] ), REMOVEFILTERS ( ext_decision ), ext_decision[type] = "FIN_DEROGATION", ext_decision[date_effet] < FinPeriode )
+			RETURN COUNTROWS ( FILTER ( Der, LEFT ( Bkaco[age] & "     ", 5 ) & LEFT ( Bkaco[dev] & "   ", 3 ) & "   " & Bkaco[ban] & IF ( Bkaco[cli] & Bkaco[ncp] & Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[pro] & "   ", 3 ) & IF ( Bkaco[ncp] & Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[cli] & "               ", 15 ) & IF ( Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[ncp] & "           ", 11 ) & IF ( Bkaco[cha] <> "", LEFT ( Bkaco[suf] & "  ", 2 ) & Bkaco[cha], Bkaco[suf] ), Bkaco[ncp] ), Bkaco[cli] ), Bkaco[pro] ) IN Fins ) ) + 0
+		formatString: #,0
+		displayFolder: Revue
+		lineageTag: 3167e880-e2df-42c0-b470-7d6cf7eb1026
+
+	/// Intérêts que la banque aurait facturés avec la grille générale du client (son profil, sinon la banque) au lieu de la dérogation : nombres débiteurs × écart de marge ÷ 36 000.
+	measure 'M4-05 Coût estimé des dérogations' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Ouverts = FILTER ( Bkcom, Bkcom[dou] <= FinPeriode && ( Bkcom[cfe] = "N" || Bkcom[dfe] > FinPeriode ) )
+			VAR NcpDer = SELECTCOLUMNS ( FILTER ( ALL ( Bkaco ), Bkaco[ncp] <> "" && Bkaco[dou] <= FinPeriode ), "n", Bkaco[ncp] )
+			VAR CliDer = SELECTCOLUMNS ( FILTER ( ALL ( Bkaco ), Bkaco[ncp] = "" && Bkaco[cli] <> "" && Bkaco[dou] <= FinPeriode ), "c", Bkaco[cli] )
+			VAR SousDer = FILTER ( Ouverts, Bkcom[ncp] IN NcpDer || Bkcom[cli] IN CliDer )
+			VAR LienBanque = MAXX ( FILTER ( ALL ( Bkaco ), Bkaco[ban] = "O" && Bkaco[pro] = "" && Bkaco[cli] = "" && Bkaco[ncp] = "" && Bkaco[cha] = "" ), Bkaco[lien] )
+			VAR Comptes =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( SousDer, Bkcom[ncp], Bkcom[cli] ),
+			        "@nb", VAR n0 = Bkcom[ncp] RETURN CALCULATE ( SUM ( Bkdar[nb_db] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ), Bkdar[ncp] = n0 ),
+			        "@ecart",
+			            VAR n = Bkcom[ncp]
+			            VAR c = Bkcom[cli]
+			            VAR l1 = MAXX ( FILTER ( ALL ( Bkaco ), Bkaco[ncp] = n && Bkaco[dou] <= FinPeriode ), Bkaco[lien] )
+			            VAR lDer = IF ( l1 <> "", l1, MAXX ( FILTER ( ALL ( Bkaco ), Bkaco[ncp] = "" && Bkaco[cli] = c && Bkaco[dou] <= FinPeriode ), Bkaco[lien] ) )
+			            VAR dp = CALCULATE ( MAX ( Bkprocli[dpro] ), REMOVEFILTERS ( Bkprocli ), Bkprocli[cli] = c, Bkprocli[dpro] <= FinPeriode )
+			            VAR p = CALCULATE ( MAX ( Bkprocli[pro] ), REMOVEFILTERS ( Bkprocli ), Bkprocli[cli] = c, Bkprocli[dpro] = dp )
+			            VAR lP = MAXX ( FILTER ( ALL ( Bkaco ), Bkaco[pro] = p && p <> "" && Bkaco[cha] = "" && Bkaco[cli] = "" && Bkaco[ncp] = "" ), Bkaco[lien] )
+			            VAR lGen = IF ( lP <> "", lP, LienBanque )
+			            RETURN VALUE ( SUBSTITUTE ( MAXX ( TOPN ( 1, FILTER ( ALL ( Bkacod ), Bkacod[lien] = lGen ), IF ( Bkacod[datr] <= FinPeriode, 1, 0 ), DESC, Bkacod[datr], DESC ), Bkacod[cnr1] ), ".", "," ) ) - VALUE ( SUBSTITUTE ( MAXX ( TOPN ( 1, FILTER ( ALL ( Bkacod ), Bkacod[lien] = lDer ), IF ( Bkacod[datr] <= FinPeriode, 1, 0 ), DESC, Bkacod[datr], DESC ), Bkacod[cnr1] ), ".", "," ) )
+			    )
+			VAR Factures = FILTER ( Comptes, [@nb] > 0 )
+			RETURN SUMX ( Factures, [@nb] * [@ecart] / 36000 )
+		formatString: #,0
+		displayFolder: Coût
+		lineageTag: c7f57c4b-6c69-41e3-8442-0c70907ef0a9
+
+	/// Comptes sous dérogation qui ont eu des nombres débiteurs dans la période.
+	measure 'M4-05 Nb comptes en dérogation facturés' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Ouverts = FILTER ( Bkcom, Bkcom[dou] <= FinPeriode && ( Bkcom[cfe] = "N" || Bkcom[dfe] > FinPeriode ) )
+			VAR NcpDer = SELECTCOLUMNS ( FILTER ( ALL ( Bkaco ), Bkaco[ncp] <> "" && Bkaco[dou] <= FinPeriode ), "n", Bkaco[ncp] )
+			VAR CliDer = SELECTCOLUMNS ( FILTER ( ALL ( Bkaco ), Bkaco[ncp] = "" && Bkaco[cli] <> "" && Bkaco[dou] <= FinPeriode ), "c", Bkaco[cli] )
+			VAR SousDer = FILTER ( Ouverts, Bkcom[ncp] IN NcpDer || Bkcom[cli] IN CliDer )
+			VAR LienBanque = MAXX ( FILTER ( ALL ( Bkaco ), Bkaco[ban] = "O" && Bkaco[pro] = "" && Bkaco[cli] = "" && Bkaco[ncp] = "" && Bkaco[cha] = "" ), Bkaco[lien] )
+			VAR Comptes =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( SousDer, Bkcom[ncp], Bkcom[cli] ),
+			        "@nb", VAR n0 = Bkcom[ncp] RETURN CALCULATE ( SUM ( Bkdar[nb_db] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ), Bkdar[ncp] = n0 ),
+			        "@ecart",
+			            VAR n = Bkcom[ncp]
+			            VAR c = Bkcom[cli]
+			            VAR l1 = MAXX ( FILTER ( ALL ( Bkaco ), Bkaco[ncp] = n && Bkaco[dou] <= FinPeriode ), Bkaco[lien] )
+			            VAR lDer = IF ( l1 <> "", l1, MAXX ( FILTER ( ALL ( Bkaco ), Bkaco[ncp] = "" && Bkaco[cli] = c && Bkaco[dou] <= FinPeriode ), Bkaco[lien] ) )
+			            VAR dp = CALCULATE ( MAX ( Bkprocli[dpro] ), REMOVEFILTERS ( Bkprocli ), Bkprocli[cli] = c, Bkprocli[dpro] <= FinPeriode )
+			            VAR p = CALCULATE ( MAX ( Bkprocli[pro] ), REMOVEFILTERS ( Bkprocli ), Bkprocli[cli] = c, Bkprocli[dpro] = dp )
+			            VAR lP = MAXX ( FILTER ( ALL ( Bkaco ), Bkaco[pro] = p && p <> "" && Bkaco[cha] = "" && Bkaco[cli] = "" && Bkaco[ncp] = "" ), Bkaco[lien] )
+			            VAR lGen = IF ( lP <> "", lP, LienBanque )
+			            RETURN VALUE ( SUBSTITUTE ( MAXX ( TOPN ( 1, FILTER ( ALL ( Bkacod ), Bkacod[lien] = lGen ), IF ( Bkacod[datr] <= FinPeriode, 1, 0 ), DESC, Bkacod[datr], DESC ), Bkacod[cnr1] ), ".", "," ) ) - VALUE ( SUBSTITUTE ( MAXX ( TOPN ( 1, FILTER ( ALL ( Bkacod ), Bkacod[lien] = lDer ), IF ( Bkacod[datr] <= FinPeriode, 1, 0 ), DESC, Bkacod[datr], DESC ), Bkacod[cnr1] ), ".", "," ) )
+			    )
+			VAR Factures = FILTER ( Comptes, [@nb] > 0 )
+			RETURN COUNTROWS ( Factures ) + 0
+		formatString: #,0
+		displayFolder: Coût
+		lineageTag: 5010ccf3-d4ea-48a2-9374-0252fe61118a
+
+	/// Clients en dérogation dont les mouvements des 6 derniers mois ont baissé de plus de moitié par rapport aux 6 mois précédents.
+	measure 'M4-06 Nb dérogations à revoir (activité en baisse)' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Der = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( Bkaco[cli] <> "" || Bkaco[ncp] <> "" ) && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Clients =
+			    DISTINCT (
+			        SELECTCOLUMNS (
+			            Der,
+			            "c", IF ( Bkaco[cli] <> "", Bkaco[cli], VAR n = Bkaco[ncp] RETURN CALCULATE ( MAX ( Bkcom[cli] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), Bkcom[ncp] = n ) )
+			        )
+			    )
+			VAR Mi = EDATE ( FinPeriode, -6 )
+			VAR Debut = EDATE ( FinPeriode, -12 )
+			VAR Act =
+			    CALCULATETABLE (
+			        ADDCOLUMNS (
+			            VALUES ( bkcli[cli] ),
+			            "@recent", CALCULATE ( SUM ( Bksld[mvtd] ) + SUM ( Bksld[mvtc] ), Bksld[dco] > Mi, Bksld[dco] <= FinPeriode ),
+			            "@avant", CALCULATE ( SUM ( Bksld[mvtd] ) + SUM ( Bksld[mvtc] ), Bksld[dco] > Debut, Bksld[dco] <= Mi )
+			        ),
+			        REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ),
+			        TREATAS ( Clients, bkcli[cli] )
+			    )
+			RETURN COUNTROWS ( FILTER ( Act, [@avant] > 0 && [@recent] + 0 < 0.5 * [@avant] ) ) + 0
+		formatString: #,0
+		displayFolder: Revue
+		lineageTag: 15d4c685-11d9-44a4-9408-5a84694e3539
+
+	/// Changements de grille d'une condition vers une grille moins chère, saisis dans les 7 jours qui précèdent la fin de mois (date d'arrêté).
+	measure 'M4-07 Nb modifications favorables avant arrêté' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Mod =
+			    FILTER (
+			        Bkhcond,
+			        Bkhcond[dmo] >= DebutPeriode && Bkhcond[dmo] <= FinPeriode && Bkhcond[nozone] = 20 && Bkhcond[anva] <> ""
+			            && EOMONTH ( Bkhcond[dmo], 0 ) - Bkhcond[dmo] < 7
+			            && ( NOT ISCROSSFILTERED ( Agences ) || LEFT ( Bkhcond[cle], 5 ) IN VALUES ( Agences[cacc] ) )
+			            && VAR d = Bkhcond[dmo]
+			               VAR a = Bkhcond[anva]
+			               VAR nv = Bkhcond[nova]
+			               RETURN VALUE ( SUBSTITUTE ( MAXX ( TOPN ( 1, FILTER ( ALL ( Bkacod ), Bkacod[lien] = nv ), IF ( Bkacod[datr] <= d, 1, 0 ), DESC, Bkacod[datr], DESC ), Bkacod[cnr1] ), ".", "," ) ) < VALUE ( SUBSTITUTE ( MAXX ( TOPN ( 1, FILTER ( ALL ( Bkacod ), Bkacod[lien] = a ), IF ( Bkacod[datr] <= d, 1, 0 ), DESC, Bkacod[datr], DESC ), Bkacod[cnr1] ), ".", "," ) )
+			    )
+			RETURN COUNTROWS ( Mod ) + 0
+		formatString: #,0
+		displayFolder: Revue
+		lineageTag: bb470de4-826d-4c29-a8e1-64a8f759bb9f
+
+	measure 'M4-07 Nb auteurs de modifications avant arrêté' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Mod =
+			    FILTER (
+			        Bkhcond,
+			        Bkhcond[dmo] >= DebutPeriode && Bkhcond[dmo] <= FinPeriode && Bkhcond[nozone] = 20 && Bkhcond[anva] <> ""
+			            && EOMONTH ( Bkhcond[dmo], 0 ) - Bkhcond[dmo] < 7
+			            && ( NOT ISCROSSFILTERED ( Agences ) || LEFT ( Bkhcond[cle], 5 ) IN VALUES ( Agences[cacc] ) )
+			            && VAR d = Bkhcond[dmo]
+			               VAR a = Bkhcond[anva]
+			               VAR nv = Bkhcond[nova]
+			               RETURN VALUE ( SUBSTITUTE ( MAXX ( TOPN ( 1, FILTER ( ALL ( Bkacod ), Bkacod[lien] = nv ), IF ( Bkacod[datr] <= d, 1, 0 ), DESC, Bkacod[datr], DESC ), Bkacod[cnr1] ), ".", "," ) ) < VALUE ( SUBSTITUTE ( MAXX ( TOPN ( 1, FILTER ( ALL ( Bkacod ), Bkacod[lien] = a ), IF ( Bkacod[datr] <= d, 1, 0 ), DESC, Bkacod[datr], DESC ), Bkacod[cnr1] ), ".", "," ) )
+			    )
+			RETURN COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( Mod, "u", Bkhcond[uti] ) ) ) + 0
+		formatString: #,0
+		displayFolder: Revue
+		lineageTag: 22dbb6f2-4e9d-4e7c-b34d-bf62b2158140
+
+	/// Nombre de dérogations créées par l'utilisateur qui en a créé le plus.
+	measure 'M4-08 Nb dérogations du premier auteur' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Der = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( Bkaco[cli] <> "" || Bkaco[ncp] <> "" ) && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Aut = GROUPBY ( Der, Bkaco[cuti], "@n", COUNTX ( CURRENTGROUP (), 1 ) )
+			RETURN MAXX ( Aut, [@n] ) + 0
+		formatString: #,0
+		displayFolder: Auteurs
+		lineageTag: 85222e0e-f0f5-418c-9581-5710131419ed
+
+	measure 'M4-08 Nb moyen de dérogations par auteur' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Der = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( Bkaco[cli] <> "" || Bkaco[ncp] <> "" ) && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Aut = GROUPBY ( Der, Bkaco[cuti], "@n", COUNTX ( CURRENTGROUP (), 1 ) )
+			RETURN AVERAGEX ( Aut, [@n] ) + 0
+		formatString: #,0.0
+		displayFolder: Auteurs
+		lineageTag: 7e76f710-fcfa-4049-b460-6a64352d39e7
+
+	measure 'M4-08 Premier auteur des dérogations' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Der = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( Bkaco[cli] <> "" || Bkaco[ncp] <> "" ) && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Aut = GROUPBY ( Der, Bkaco[cuti], "@n", COUNTX ( CURRENTGROUP (), 1 ) )
+			VAR Maxi = MAXX ( Aut, [@n] )
+			RETURN CONCATENATEX ( FILTER ( Aut, [@n] = Maxi ), Bkaco[cuti], ", " )
+		displayFolder: Auteurs
+		lineageTag: f3684455-76d6-4efe-a84a-9ec6ef7932eb
+
+	measure 'M4-08 Nb auteurs de dérogations' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Der = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( Bkaco[cli] <> "" || Bkaco[ncp] <> "" ) && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Aut = GROUPBY ( Der, Bkaco[cuti], "@n", COUNTX ( CURRENTGROUP (), 1 ) )
+			RETURN COUNTROWS ( Aut ) + 0
+		formatString: #,0
+		displayFolder: Auteurs
+		lineageTag: c60fbf67-7fcb-4c65-853a-8c6424368140
+
+	/// Dérogations dont l'auteur a accordé au client un engagement au-delà de la limite de sa délégation.
+	measure 'M4-09 Nb dérogations hors délégation' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Der = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( Bkaco[cli] <> "" || Bkaco[ncp] <> "" ) && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Der,
+			            VAR n = Bkaco[ncp]
+			            VAR c = IF ( Bkaco[cli] <> "", Bkaco[cli], CALCULATE ( MAX ( Bkcom[cli] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), Bkcom[ncp] = n ) )
+			            VAR u = Bkaco[cuti]
+			            VAR g = LOOKUPVALUE ( Evuti[cge], Evuti[cuti], u )
+			            VAR a = LOOKUPVALUE ( Evuti[age], Evuti[cuti], u )
+			            VAR t = LOOKUPVALUE ( bkcli[tcli], bkcli[cli], c )
+			            VAR l1 = MAXX ( FILTER ( ALL ( Bkgeslim ), Bkgeslim[age] = a && Bkgeslim[ges] = g && Bkgeslim[typcli] = t ), Bkgeslim[mntmaxli] )
+			            VAR lim = IF ( ISBLANK ( l1 ), MAXX ( FILTER ( ALL ( Bkgeslim ), Bkgeslim[age] = a && Bkgeslim[ges] = g && Bkgeslim[typcli] = "*" ), Bkgeslim[mntmaxli] ), l1 )
+			            VAR mx = CALCULATE ( MAX ( Bkautc[maut] ), REMOVEFILTERS ( Bkautc ), REMOVEFILTERS ( Evuti ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), bkcli[cli] = c )
+			            RETURN g <> "" && t <> "" && NOT ISBLANK ( lim ) && mx > lim
+			        )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Auteurs
+		lineageTag: bea85a1c-5a93-4f59-bc81-fa90b7e1db34
+
+	/// Dérogations créées et modifiées par la même personne, sans aucune intervention d'un autre utilisateur.
+	measure 'M4-10 Nb dérogations sans second regard' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Der = FILTER ( Bkaco, Bkaco[dou] <= FinPeriode && ( Bkaco[cli] <> "" || Bkaco[ncp] <> "" ) && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Hist = SELECTCOLUMNS ( FILTER ( ALL ( Bkhcond[cle], Bkhcond[uti], Bkhcond[dmo] ), Bkhcond[dmo] <= FinPeriode ), "k", Bkhcond[cle], "u", Bkhcond[uti], "d", Bkhcond[dmo] )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Der,
+			            VAR kk = LEFT ( Bkaco[age] & "     ", 5 ) & LEFT ( Bkaco[dev] & "   ", 3 ) & "   " & Bkaco[ban] & IF ( Bkaco[cli] & Bkaco[ncp] & Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[pro] & "   ", 3 ) & IF ( Bkaco[ncp] & Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[cli] & "               ", 15 ) & IF ( Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[ncp] & "           ", 11 ) & IF ( Bkaco[cha] <> "", LEFT ( Bkaco[suf] & "  ", 2 ) & Bkaco[cha], Bkaco[suf] ), Bkaco[ncp] ), Bkaco[cli] ), Bkaco[pro] )
+			            VAR u = Bkaco[cuti]
+			            VAR Utis = DISTINCT ( SELECTCOLUMNS ( FILTER ( Hist, [k] = kk ), "u", [u] ) )
+			            RETURN COUNTROWS ( Utis ) = 1 && MAXX ( Utis, [u] ) = u
+			        )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Revue
+		lineageTag: 4db7212a-8244-4d27-8791-921249382c9c
+
+	measure 'M4-10 Part des dérogations sans second regard' = DIVIDE ( [M4-10 Nb dérogations sans second regard], [M4-01 Nb dérogations] )
+		formatString: 0.0 %
+		displayFolder: Revue
+		lineageTag: 94b78233-9c37-4e74-bfbb-db9c7cde7a29
+
+	/// Modifications de conditions de niveau banque, chapitre ou profil sans décision de la direction à la même date d'effet.
+	measure 'M4-11 Nb modifications de grilles générales sans décision' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Gen = SELECTCOLUMNS ( FILTER ( ALL ( Bkaco ), Bkaco[cli] = "" && Bkaco[ncp] = "" ), "k", LEFT ( Bkaco[age] & "     ", 5 ) & LEFT ( Bkaco[dev] & "   ", 3 ) & "   " & Bkaco[ban] & IF ( Bkaco[cli] & Bkaco[ncp] & Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[pro] & "   ", 3 ) & IF ( Bkaco[ncp] & Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[cli] & "               ", 15 ) & IF ( Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[ncp] & "           ", 11 ) & IF ( Bkaco[cha] <> "", LEFT ( Bkaco[suf] & "  ", 2 ) & Bkaco[cha], Bkaco[suf] ), Bkaco[ncp] ), Bkaco[cli] ), Bkaco[pro] ) )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Bkhcond,
+			            Bkhcond[dmo] >= DebutPeriode && Bkhcond[dmo] <= FinPeriode && Bkhcond[anva] <> "" && Bkhcond[cle] IN Gen
+			                && ( NOT ISCROSSFILTERED ( Agences ) || LEFT ( Bkhcond[cle], 5 ) IN VALUES ( Agences[cacc] ) )
+			                && VAR k = Bkhcond[cle]
+			                   VAR d = Bkhcond[dmo]
+			                   RETURN ISEMPTY ( FILTER ( ALL ( ext_decision[cle], ext_decision[date_effet] ), ext_decision[cle] = k && ext_decision[date_effet] = d ) )
+			        )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Grilles
+		lineageTag: 46c4ae63-0dc7-4dc6-8f06-f9082f5819bc
+
+	/// Versions de grille dont la date d'effet précède la décision qui les crée.
+	measure 'M4-12 Nb versions de grilles rétroactives' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            ALL ( ext_decision ),
+			            ext_decision[type] = "GRILLE" && ext_decision[date_effet] >= DebutPeriode && ext_decision[date_effet] <= FinPeriode
+			                && VAR l = ext_decision[cle]
+			                   VAR e = ext_decision[date_effet]
+			                   VAR dd = ext_decision[date_dec]
+			                   RETURN NOT ISEMPTY ( FILTER ( ALL ( Bkacod[lien], Bkacod[datr] ), Bkacod[lien] = l && Bkacod[datr] = e && Bkacod[datr] < dd ) )
+			        )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Grilles
+		lineageTag: d7b2223c-f79f-4495-87bb-a6a9396bd7cd
+
+	/// Changements de profil tarifaire de clients existants dans la période (hors premier profil à l'entrée en relation).
+	measure 'M4-13 Nb changements de profil' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Cand =
+			    FILTER (
+			        CALCULATETABLE ( SUMMARIZE ( Bkprocli, Bkprocli[cli], Bkprocli[dpro], Bkprocli[pro] ), REMOVEFILTERS ( Bkprocli ), Bkprocli[dpro] >= DebutPeriode, Bkprocli[dpro] <= FinPeriode ),
+			        ( NOT ISCROSSFILTERED ( Agences ) || LOOKUPVALUE ( bkcli[age], bkcli[cli], Bkprocli[cli] ) IN VALUES ( Agences[cacc] ) )
+			    )
+			VAR HistP = CALCULATETABLE ( SUMMARIZE ( Bkprocli, Bkprocli[cli], Bkprocli[dpro], Bkprocli[pro] ), REMOVEFILTERS ( Bkprocli ), TREATAS ( SELECTCOLUMNS ( Cand, "c", Bkprocli[cli] ), Bkprocli[cli] ) )
+			VAR Chg =
+			    ADDCOLUMNS (
+			        Cand,
+			        "@avant",
+			            VAR c = Bkprocli[cli]
+			            VAR d = Bkprocli[dpro]
+			            VAR Avant = FILTER ( HistP, Bkprocli[cli] = c && Bkprocli[dpro] < d )
+			            VAR dp = MAXX ( Avant, Bkprocli[dpro] )
+			            RETURN IF ( NOT ISBLANK ( dp ), MAXX ( FILTER ( Avant, Bkprocli[dpro] = dp ), Bkprocli[pro] ) )
+			    )
+			VAR Changements = FILTER ( Chg, NOT ISBLANK ( [@avant] ) )
+			RETURN COUNTROWS ( Changements ) + 0
+		formatString: #,0
+		displayFolder: Profils
+		lineageTag: d1adf9d0-825b-4fe5-abd8-9c35ec8c5f1e
+
+	/// Changements vers un profil dont la grille a une marge débitrice plus basse : faveur sans aucune dérogation.
+	measure 'M4-13 Nb changements de profil favorables' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Cand =
+			    FILTER (
+			        CALCULATETABLE ( SUMMARIZE ( Bkprocli, Bkprocli[cli], Bkprocli[dpro], Bkprocli[pro] ), REMOVEFILTERS ( Bkprocli ), Bkprocli[dpro] >= DebutPeriode, Bkprocli[dpro] <= FinPeriode ),
+			        ( NOT ISCROSSFILTERED ( Agences ) || LOOKUPVALUE ( bkcli[age], bkcli[cli], Bkprocli[cli] ) IN VALUES ( Agences[cacc] ) )
+			    )
+			VAR HistP = CALCULATETABLE ( SUMMARIZE ( Bkprocli, Bkprocli[cli], Bkprocli[dpro], Bkprocli[pro] ), REMOVEFILTERS ( Bkprocli ), TREATAS ( SELECTCOLUMNS ( Cand, "c", Bkprocli[cli] ), Bkprocli[cli] ) )
+			VAR Chg =
+			    ADDCOLUMNS (
+			        Cand,
+			        "@avant",
+			            VAR c = Bkprocli[cli]
+			            VAR d = Bkprocli[dpro]
+			            VAR Avant = FILTER ( HistP, Bkprocli[cli] = c && Bkprocli[dpro] < d )
+			            VAR dp = MAXX ( Avant, Bkprocli[dpro] )
+			            RETURN IF ( NOT ISBLANK ( dp ), MAXX ( FILTER ( Avant, Bkprocli[dpro] = dp ), Bkprocli[pro] ) )
+			    )
+			VAR Changements = FILTER ( Chg, NOT ISBLANK ( [@avant] ) )
+			VAR Rangs =
+			    ADDCOLUMNS (
+			        SELECTCOLUMNS ( FILTER ( ALL ( Bkaco ), Bkaco[pro] <> "" && Bkaco[cha] = "" && Bkaco[cli] = "" && Bkaco[ncp] = "" ), "p", Bkaco[pro], "l", Bkaco[lien] ),
+			        "@t", VAR l = [l] RETURN VALUE ( SUBSTITUTE ( MAXX ( TOPN ( 1, FILTER ( ALL ( Bkacod ), Bkacod[lien] = l ), IF ( Bkacod[datr] <= FinPeriode, 1, 0 ), DESC, Bkacod[datr], DESC ), Bkacod[cnr1] ), ".", "," ) )
+			    )
+			VAR Favorables =
+			    FILTER (
+			        Changements,
+			        VAR a = [@avant]
+			        VAR nv = Bkprocli[pro]
+			        VAR ta = MAXX ( FILTER ( Rangs, [p] = a ), [@t] )
+			        VAR tn = MAXX ( FILTER ( Rangs, [p] = nv ), [@t] )
+			        RETURN IF ( ISBLANK ( tn ), 99, tn ) < IF ( ISBLANK ( ta ), 99, ta )
+			    )
+			RETURN COUNTROWS ( Favorables ) + 0
+		formatString: #,0
+		displayFolder: Profils
+		lineageTag: a6399852-624f-41f1-b51d-b6bcb5ea2f5f
+
+	measure 'M4-13 Part des changements favorables' = DIVIDE ( [M4-13 Nb changements de profil favorables], [M4-13 Nb changements de profil] )
+		formatString: 0.0 %
+		displayFolder: Profils
+		lineageTag: c57e8f65-de8c-4f40-9f2c-b42e07294cb9
+
+	/// Plus grand nombre de changements de profil saisis pour une même agence, un même mois et un même gestionnaire.
+	measure 'M4-15 Pic de changements de profil' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Cand =
+			    FILTER (
+			        CALCULATETABLE ( SUMMARIZE ( Bkprocli, Bkprocli[cli], Bkprocli[dpro], Bkprocli[pro] ), REMOVEFILTERS ( Bkprocli ), Bkprocli[dpro] >= DebutPeriode, Bkprocli[dpro] <= FinPeriode ),
+			        ( NOT ISCROSSFILTERED ( Agences ) || LOOKUPVALUE ( bkcli[age], bkcli[cli], Bkprocli[cli] ) IN VALUES ( Agences[cacc] ) )
+			    )
+			VAR HistP = CALCULATETABLE ( SUMMARIZE ( Bkprocli, Bkprocli[cli], Bkprocli[dpro], Bkprocli[pro] ), REMOVEFILTERS ( Bkprocli ), TREATAS ( SELECTCOLUMNS ( Cand, "c", Bkprocli[cli] ), Bkprocli[cli] ) )
+			VAR Chg =
+			    ADDCOLUMNS (
+			        Cand,
+			        "@avant",
+			            VAR c = Bkprocli[cli]
+			            VAR d = Bkprocli[dpro]
+			            VAR Avant = FILTER ( HistP, Bkprocli[cli] = c && Bkprocli[dpro] < d )
+			            VAR dp = MAXX ( Avant, Bkprocli[dpro] )
+			            RETURN IF ( NOT ISBLANK ( dp ), MAXX ( FILTER ( Avant, Bkprocli[dpro] = dp ), Bkprocli[pro] ) )
+			    )
+			VAR Changements = FILTER ( Chg, NOT ISBLANK ( [@avant] ) )
+			VAR Groupes =
+			    GROUPBY (
+			        ADDCOLUMNS (
+			            Changements,
+			            "@g", VAR c = Bkprocli[cli] RETURN LOOKUPVALUE ( bkcli[age], bkcli[cli], c ) & "|" & FORMAT ( Bkprocli[dpro], "yyyy-mm" ) & "|" & LOOKUPVALUE ( bkcli[ges], bkcli[cli], c )
+			        ),
+			        [@g],
+			        "@n", COUNTX ( CURRENTGROUP (), 1 )
+			    )
+			RETURN MAXX ( Groupes, [@n] ) + 0
+		formatString: #,0
+		displayFolder: Profils
+		lineageTag: c2ea84b2-ecb4-496d-87e5-cf0511ac1e14
+
+	measure 'M4-15 Lieu du pic de changements de profil' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			VAR Cand =
+			    FILTER (
+			        CALCULATETABLE ( SUMMARIZE ( Bkprocli, Bkprocli[cli], Bkprocli[dpro], Bkprocli[pro] ), REMOVEFILTERS ( Bkprocli ), Bkprocli[dpro] >= DebutPeriode, Bkprocli[dpro] <= FinPeriode ),
+			        ( NOT ISCROSSFILTERED ( Agences ) || LOOKUPVALUE ( bkcli[age], bkcli[cli], Bkprocli[cli] ) IN VALUES ( Agences[cacc] ) )
+			    )
+			VAR HistP = CALCULATETABLE ( SUMMARIZE ( Bkprocli, Bkprocli[cli], Bkprocli[dpro], Bkprocli[pro] ), REMOVEFILTERS ( Bkprocli ), TREATAS ( SELECTCOLUMNS ( Cand, "c", Bkprocli[cli] ), Bkprocli[cli] ) )
+			VAR Chg =
+			    ADDCOLUMNS (
+			        Cand,
+			        "@avant",
+			            VAR c = Bkprocli[cli]
+			            VAR d = Bkprocli[dpro]
+			            VAR Avant = FILTER ( HistP, Bkprocli[cli] = c && Bkprocli[dpro] < d )
+			            VAR dp = MAXX ( Avant, Bkprocli[dpro] )
+			            RETURN IF ( NOT ISBLANK ( dp ), MAXX ( FILTER ( Avant, Bkprocli[dpro] = dp ), Bkprocli[pro] ) )
+			    )
+			VAR Changements = FILTER ( Chg, NOT ISBLANK ( [@avant] ) )
+			VAR Groupes =
+			    GROUPBY (
+			        ADDCOLUMNS (
+			            Changements,
+			            "@g", VAR c = Bkprocli[cli] RETURN LOOKUPVALUE ( bkcli[age], bkcli[cli], c ) & "|" & FORMAT ( Bkprocli[dpro], "yyyy-mm" ) & "|" & LOOKUPVALUE ( bkcli[ges], bkcli[cli], c )
+			        ),
+			        [@g],
+			        "@n", COUNTX ( CURRENTGROUP (), 1 )
+			    )
+			VAR Premier = TOPN ( 1, Groupes, [@n], DESC )
+			VAR g = MAXX ( Premier, [@g] )
+			VAR a = PATHITEM ( g, 1 )
+			VAR m = PATHITEM ( g, 2 )
+			RETURN IF ( NOT ISBLANK ( g ), LOOKUPVALUE ( Agences[lib1], Agences[cacc], a ) & " · " & FORMAT ( DATE ( LEFT ( m, 4 ), RIGHT ( m, 2 ), 1 ), "mmmm yyyy" ) & " · gestionnaire " & PATHITEM ( g, 3 ) )
+		displayFolder: Profils
+		lineageTag: a0005d26-4e53-4054-9c76-6183d6e0ff7e
+
+	/// Particuliers classés dans un profil d'entreprise, ou sociétés classées dans un profil de particulier, à la date d'étude.
+	measure 'M4-14 Nb clients au profil incohérent' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Derniers = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( Bkprocli[cli] ), "@d", CALCULATE ( MAX ( Bkprocli[dpro] ) ) ), REMOVEFILTERS ( Bkprocli ), Bkprocli[dpro] <= FinPeriode )
+			VAR Actuels = CALCULATETABLE ( SUMMARIZE ( Bkprocli, Bkprocli[cli], Bkprocli[pro] ), REMOVEFILTERS ( Bkprocli ), TREATAS ( Derniers, Bkprocli[cli], Bkprocli[dpro] ) )
+			VAR ProEnt = SELECTCOLUMNS ( FILTER ( Actuels, Bkprocli[pro] IN { "PME", "GEN", "ASS" } ), "c", Bkprocli[cli] )
+			VAR ProPar = SELECTCOLUMNS ( FILTER ( Actuels, Bkprocli[pro] IN { "PAR", "EDU", "PRE", "PER", "COM" } ), "c", Bkprocli[cli] )
+			VAR AgCli = FILTER ( ALL ( bkcli[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkcli[age] IN VALUES ( Agences[cacc] ) ) )
+			RETURN
+			    CALCULATE ( COUNTROWS ( bkcli ), REMOVEFILTERS ( bkcli ), AgCli, bkcli[tcli] = "1", TREATAS ( ProEnt, bkcli[cli] ) )
+			        + CALCULATE ( COUNTROWS ( bkcli ), REMOVEFILTERS ( bkcli ), AgCli, bkcli[tcli] = "2", TREATAS ( ProPar, bkcli[cli] ) ) + 0
+		formatString: #,0
+		displayFolder: Profils
+		lineageTag: 89a23035-58de-4f39-9c7b-cce7b132bd44
+
+	/// Fusions d'échelles d'intérêts en place à la date d'étude.
+	measure 'M4-16 Nb fusions' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Fus = FILTER ( Bkfusd, Bkfusd[dat1] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkfusd[agem] IN VALUES ( Agences[cacc] ) ) )
+			RETURN COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( Fus, "l", Bkfusd[lien] ) ) ) + 0
+		formatString: #,0
+		displayFolder: Fusions
+		lineageTag: fd265dd2-8c21-41fc-adb1-45e289f49ffe
+
+	/// Comptes rattachés à un compte maître : leurs soldes sont compensés avant le calcul des agios.
+	measure 'M4-16 Nb comptes fusionnés' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Fus = FILTER ( Bkfusd, Bkfusd[dat1] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkfusd[agem] IN VALUES ( Agences[cacc] ) ) )
+			RETURN COUNTROWS ( Fus ) + 0
+		formatString: #,0
+		displayFolder: Fusions
+		lineageTag: e543b326-ac1a-4022-bf26-0a16705fd590
+
+	/// Comptes fusionnés qui n'appartiennent pas au client du compte maître : le découvert de l'un est compensé par l'avoir de l'autre.
+	measure 'M4-17 Nb fusions entre clients différents' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Fus = FILTER ( Bkfusd, Bkfusd[dat1] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkfusd[agem] IN VALUES ( Agences[cacc] ) ) )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Fus,
+			            VAR n = Bkfusd[ncp]
+			            VAR l = Bkfusd[lien]
+			            VAR m = CALCULATE ( MAX ( Bkfus[ncp] ), REMOVEFILTERS ( Bkfus ), Bkfus[lien] = l )
+			            VAR c1 = CALCULATE ( MAX ( Bkcom[cli] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), Bkcom[ncp] = n )
+			            VAR c0 = CALCULATE ( MAX ( Bkcom[cli] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), Bkcom[ncp] = m )
+			            RETURN c1 <> c0
+			        )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Fusions
+		lineageTag: c7b321bc-1ac6-4ad8-b2d5-74a843750f59
+
+	/// Comptes encore arrêtés en fusion après la date de fin prévue de la fusion.
+	measure 'M4-18 Nb fusions échues encore actives' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            FILTER ( Bkfusd, ( NOT ISCROSSFILTERED ( Agences ) || Bkfusd[agem] IN VALUES ( Agences[cacc] ) ) ),
+			            VAR n = Bkfusd[ncp]
+			            VAR f = YEAR ( Bkfusd[dat2] ) * 100 + MONTH ( Bkfusd[dat2] )
+			            RETURN CALCULATE ( COUNTROWS ( Bkdar ), REMOVEFILTERS ( Bkdar ), REMOVEFILTERS ( Bkchap ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= MoisDebut && Bkdar[annee] * 100 + Bkdar[mois] <= MoisFin ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ), Bkdar[ncp] = n, Bkdar[typa] = "V",
+			                              KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] > f ) ) ) > 0
+			        )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Fusions
+		lineageTag: ae01d919-7cb7-45db-9d27-381378a2d485
+
+	/// Comptes passés de « soumis à l'arrêté » à « non soumis » : plus d'arrêté, donc plus d'agios.
+	measure 'M4-19 Nb passages en non soumis à l''arrêté' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( Bkhiccp ),
+			        Bkhiccp[dmo] >= DebutPeriode, Bkhiccp[dmo] <= FinPeriode, Bkhiccp[lib] = "arr", Bkhiccp[anva] = "O", Bkhiccp[nova] = "N",
+			        KEEPFILTERS ( FILTER ( ALL ( Bkhiccp[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkhiccp[age] IN VALUES ( Agences[cacc] ) ) ) )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Faveurs invisibles
+		lineageTag: 922972d1-c982-4cd1-82b9-36483fe27b43
+
+	/// Comptes passés en arrêté réservé (agios calculés mais réservés) : la voie prévue pour un client en difficulté.
+	measure 'M4-19 Nb passages en arrêté réservé' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( Bkhiccp ),
+			        Bkhiccp[dmo] >= DebutPeriode, Bkhiccp[dmo] <= FinPeriode, Bkhiccp[lib] = "arr", Bkhiccp[anva] = "O", Bkhiccp[nova] = "R",
+			        KEEPFILTERS ( FILTER ( ALL ( Bkhiccp[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkhiccp[age] IN VALUES ( Agences[cacc] ) ) ) )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Faveurs invisibles
+		lineageTag: f5a2e71f-4f8a-4ee8-9858-6c917462d14f
+
+	/// Comptes débiteurs le jour du changement dont la périodicité d'arrêté débiteur est passée de mensuelle à trimestrielle ou semestrielle.
+	measure 'M4-20 Nb allongements de périodicité sur débiteurs' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR MoisDebut = YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode )
+			VAR MoisFin = YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            CALCULATETABLE ( Bkhiccp, Bkhiccp[dmo] >= DebutPeriode, Bkhiccp[dmo] <= FinPeriode, Bkhiccp[lib] = "parrd", Bkhiccp[anva] = "M", Bkhiccp[nova] IN { "T", "S" },
+			                             KEEPFILTERS ( FILTER ( ALL ( Bkhiccp[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkhiccp[age] IN VALUES ( Agences[cacc] ) ) ) ) ),
+			            VAR n = Bkhiccp[ncp]
+			            VAR d = Bkhiccp[dmo]
+			            VAR dl = CALCULATE ( MAX ( Bksld[dco] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), REMOVEFILTERS ( Bksld ), Bksld[ncp] = n, Bksld[dco] <= d )
+			            RETURN CALCULATE ( SUM ( Bksld[sde] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), REMOVEFILTERS ( Bksld ), Bksld[ncp] = n, Bksld[dco] = dl ) < 0
+			        )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Faveurs invisibles
+		lineageTag: a61fb490-95ed-4b1a-bc90-0dee3f53c8c5
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M4-05 Coût estimé des dérogations (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M4-05 Coût estimé des dérogations], 655.957 ), [M4-05 Coût estimé des dérogations] )
+		displayFolder: Montants (devise)
+		lineageTag: 84c77ea8-7940-457b-8d8c-d8398ba4586c
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-01 Nb dérogations (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-01 Nb dérogations] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-01 Nb dérogations], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: bf44f7c3-d148-420d-890c-28ddcf35a98b
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-01 Nb dérogations (couleur N-1)' = "#475467"
+		displayFolder: Variations
+		lineageTag: 1a652ef9-c1f1-4e07-9fd6-50f628bbaa9b
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-01 Nb dérogations (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-01 Nb dérogations] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-01 Nb dérogations], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 9bcf468e-9266-43b7-bff6-cf56925787ab
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-02 Nb comptes sous dérogation (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-02 Nb comptes sous dérogation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-02 Nb comptes sous dérogation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 83125ed9-e738-4fb6-bd45-7db41b042d07
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-02 Nb comptes sous dérogation (couleur N-1)' = "#475467"
+		displayFolder: Variations
+		lineageTag: 27c39550-c0f8-477c-ae73-cc50456b2562
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-02 Nb comptes sous dérogation (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-02 Nb comptes sous dérogation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-02 Nb comptes sous dérogation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 9322c173-92cc-406c-a8d2-aff14ad3bdd8
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-02 Part des comptes sous dérogation (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-02 Part des comptes sous dérogation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-02 Part des comptes sous dérogation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR PrevBrut = IF ( Valide, CALCULATE ( [M4-02 Part des comptes sous dérogation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        ROUND ( Ecart * 100, 1 ) = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN IF ( ISBLANK ( PrevBrut ), "Pas de cas en N-1", "▲ " & FORMAT ( Cur * 100, "0.0" ) & " pt vs N-1" ),
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( Ecart ) * 100, "0.0" ) & " pt" & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: a7b3521a-3c6b-4ddd-b006-e908ddee07f3
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-02 Part des comptes sous dérogation (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-02 Part des comptes sous dérogation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-02 Part des comptes sous dérogation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR PrevBrut = IF ( Valide, CALCULATE ( [M4-02 Part des comptes sous dérogation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || ISBLANK ( PrevBrut ) || ROUND ( Ecart * 100, 1 ) = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 40dd06e6-2bf2-4643-8269-2a80ffd8f9ca
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-02 Part des comptes sous dérogation (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-02 Part des comptes sous dérogation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-02 Part des comptes sous dérogation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "0.0 %" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: f9630a98-3c16-415e-a3a2-15a7554b6077
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-05 Coût estimé des dérogations (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-05 Coût estimé des dérogations] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-05 Coût estimé des dérogations], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 VAR _v = ABS ( Cur ) / IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", 655.957, 1 )
+			            VAR _t = SWITCH ( TRUE (),
+			                _v >= 1E9, FORMAT ( _v / 1E9, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " Md€", " Md FCFA" ),
+			                _v >= 1E6, FORMAT ( _v / 1E6, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " M€", " M FCFA" ),
+			                _v >= 1E3 && SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", FORMAT ( _v / 1E3, "#,0.0" ) & " K€",
+			                FORMAT ( _v, "#,0" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " €", " FCFA" ) )
+			            RETURN "▲ +" & _t & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 0c84c46a-d039-418a-9c3a-8a14f912676c
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-05 Coût estimé des dérogations (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-05 Coût estimé des dérogations] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-05 Coût estimé des dérogations], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 6ed45f23-c1e3-4317-8fd1-ea18e5c069fc
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-05 Coût estimé des dérogations (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-05 Coût estimé des dérogations] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-05 Coût estimé des dérogations], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _w = ABS ( Prev ) / IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", 655.957, 1 )
+			VAR _u = SWITCH ( TRUE (),
+			    _w >= 1E9, FORMAT ( _w / 1E9, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " Md€", " Md FCFA" ),
+			    _w >= 1E6, FORMAT ( _w / 1E6, "#,0.00" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " M€", " M FCFA" ),
+			    _w >= 1E3 && SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", FORMAT ( _w / 1E3, "#,0.0" ) & " K€",
+			    FORMAT ( _w, "#,0" ) & IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", " €", " FCFA" ) )
+			VAR _f = _u
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: e701adda-803b-47cf-8348-eac2ad67b964
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-08 Nb dérogations du premier auteur (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-08 Nb dérogations du premier auteur] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-08 Nb dérogations du premier auteur], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 471fa146-7fa0-43e1-8f72-8efb76599676
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-08 Nb dérogations du premier auteur (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-08 Nb dérogations du premier auteur] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-08 Nb dérogations du premier auteur], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: cd0c1e00-8cff-4e1c-adfd-8d6e6d624893
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-08 Nb dérogations du premier auteur (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-08 Nb dérogations du premier auteur] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-08 Nb dérogations du premier auteur], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 38f73e35-2c6a-4684-9dd8-473230376e7f
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-08 Nb moyen de dérogations par auteur (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-08 Nb moyen de dérogations par auteur] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-08 Nb moyen de dérogations par auteur], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        ROUND ( Ecart, 1 ) = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0.0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 440cf58b-e885-4d9e-8087-2a606e193010
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-08 Nb moyen de dérogations par auteur (couleur N-1)' = "#475467"
+		displayFolder: Variations
+		lineageTag: b2aaf8a5-c94d-4b4e-b228-5f2c7f7fd59f
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-08 Nb moyen de dérogations par auteur (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-08 Nb moyen de dérogations par auteur] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-08 Nb moyen de dérogations par auteur], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0.0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 04418375-6f08-4a3d-87c5-8ed0b6a8fd3d
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-03 Nb dérogations jamais revues (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-03 Nb dérogations jamais revues] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-03 Nb dérogations jamais revues], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 90a1a8a9-7910-4b4f-9aa5-2cf36b2aff60
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-03 Nb dérogations jamais revues (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-03 Nb dérogations jamais revues] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-03 Nb dérogations jamais revues], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 2b3f249a-7052-4be3-be43-fb6f3b220371
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-03 Nb dérogations jamais revues (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-03 Nb dérogations jamais revues] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-03 Nb dérogations jamais revues], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 362a1349-d0d6-4cf3-9b94-6a8cd20ddcb1
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-03 Part des dérogations jamais revues (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-03 Part des dérogations jamais revues] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-03 Part des dérogations jamais revues], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR PrevBrut = IF ( Valide, CALCULATE ( [M4-03 Part des dérogations jamais revues], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        ROUND ( Ecart * 100, 1 ) = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN IF ( ISBLANK ( PrevBrut ), "Pas de cas en N-1", "▲ " & FORMAT ( Cur * 100, "0.0" ) & " pt vs N-1" ),
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( Ecart ) * 100, "0.0" ) & " pt" & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 5b3ffe62-9d13-41bb-b966-54e9b0fab587
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-03 Part des dérogations jamais revues (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-03 Part des dérogations jamais revues] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-03 Part des dérogations jamais revues], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR PrevBrut = IF ( Valide, CALCULATE ( [M4-03 Part des dérogations jamais revues], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || ISBLANK ( PrevBrut ) || ROUND ( Ecart * 100, 1 ) = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 2509d7a8-7c96-404d-beb9-2f5516adffdb
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-03 Part des dérogations jamais revues (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-03 Part des dérogations jamais revues] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-03 Part des dérogations jamais revues], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "0.0 %" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: f608624a-f6b6-45ba-884a-503029e3fc6b
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-04 Nb dérogations expirées encore actives (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-04 Nb dérogations expirées encore actives] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-04 Nb dérogations expirées encore actives], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 2e1fc996-a328-46c6-9468-56349335e521
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-04 Nb dérogations expirées encore actives (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-04 Nb dérogations expirées encore actives] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-04 Nb dérogations expirées encore actives], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 8df07556-1b94-463a-9c1f-14b03a9aa512
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-04 Nb dérogations expirées encore actives (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-04 Nb dérogations expirées encore actives] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-04 Nb dérogations expirées encore actives], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 2a4fdb1f-b0ba-45c0-a3b6-1ca0177298f7
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-09 Nb dérogations hors délégation (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-09 Nb dérogations hors délégation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-09 Nb dérogations hors délégation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: c4e11b66-9d94-45a0-b8e1-dbec8dc37fd8
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-09 Nb dérogations hors délégation (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-09 Nb dérogations hors délégation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-09 Nb dérogations hors délégation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 7ca9ce09-9ea8-49ee-80ee-a524e2d87293
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-09 Nb dérogations hors délégation (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-09 Nb dérogations hors délégation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-09 Nb dérogations hors délégation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 029dc03d-df9a-403b-8c38-f4b2051c48a0
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-10 Nb dérogations sans second regard (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-10 Nb dérogations sans second regard] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-10 Nb dérogations sans second regard], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: e5517ac3-6ab5-4055-9d0e-59ff14008abb
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-10 Nb dérogations sans second regard (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-10 Nb dérogations sans second regard] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-10 Nb dérogations sans second regard], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: ac981bc8-dcb1-4545-b892-e5246021205f
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-10 Nb dérogations sans second regard (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-10 Nb dérogations sans second regard] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-10 Nb dérogations sans second regard], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 1c384bee-b723-453f-9daa-8e175ff17f6d
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-07 Nb modifications favorables avant arrêté (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-07 Nb modifications favorables avant arrêté] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-07 Nb modifications favorables avant arrêté], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: cfbd68fe-5948-4124-9cca-4226130aaef9
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-07 Nb modifications favorables avant arrêté (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-07 Nb modifications favorables avant arrêté] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-07 Nb modifications favorables avant arrêté], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: edbefccc-7f1c-4618-ac53-6f303254c5a6
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-07 Nb modifications favorables avant arrêté (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-07 Nb modifications favorables avant arrêté] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-07 Nb modifications favorables avant arrêté], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: cc1485ec-6d99-472a-92b7-8cf87b2f1b13
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-13 Nb changements de profil favorables (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-13 Nb changements de profil favorables] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-13 Nb changements de profil favorables], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 06aea9e7-f4e5-4950-8987-5d663c821aee
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-13 Nb changements de profil favorables (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-13 Nb changements de profil favorables] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-13 Nb changements de profil favorables], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 08551e4d-f164-44ca-976f-1cf85aaab8d8
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-13 Nb changements de profil favorables (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-13 Nb changements de profil favorables] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-13 Nb changements de profil favorables], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 32921d36-3328-47e9-9a79-13c82d2b4aca
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-15 Pic de changements de profil (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-15 Pic de changements de profil] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-15 Pic de changements de profil], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: c168ff70-4281-4bef-b182-4524e2bc0493
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-15 Pic de changements de profil (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-15 Pic de changements de profil] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-15 Pic de changements de profil], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 34c9d221-c9fb-4811-ab70-fec482d13fde
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-15 Pic de changements de profil (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-15 Pic de changements de profil] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-15 Pic de changements de profil], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 7fcfdbe5-a27d-424d-8a14-9b4066aa31e9
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-14 Nb clients au profil incohérent (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-14 Nb clients au profil incohérent] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-14 Nb clients au profil incohérent], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 42eab2ce-9b2a-439d-8d22-4b7f28a471f5
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-14 Nb clients au profil incohérent (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-14 Nb clients au profil incohérent] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-14 Nb clients au profil incohérent], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 5640728d-aeb4-4d61-9414-a19552cf9d5b
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-14 Nb clients au profil incohérent (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-14 Nb clients au profil incohérent] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-14 Nb clients au profil incohérent], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 3a0a5866-2afd-4859-acc3-44abe4627ecb
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-17 Nb fusions entre clients différents (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-17 Nb fusions entre clients différents] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-17 Nb fusions entre clients différents], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 5a4a2a10-44de-478b-b8ec-780ffffb24f4
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-17 Nb fusions entre clients différents (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-17 Nb fusions entre clients différents] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-17 Nb fusions entre clients différents], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 09e824b2-2329-4388-99a0-cf5e9be21cc2
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-17 Nb fusions entre clients différents (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-17 Nb fusions entre clients différents] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-17 Nb fusions entre clients différents], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 231b0257-f68d-4eb1-9fdb-bcdd8b82811e
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-19 Nb passages en non soumis à l''arrêté (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-19 Nb passages en non soumis à l'arrêté] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-19 Nb passages en non soumis à l'arrêté], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 4fa78906-8fa6-4a4c-bfd7-38fdca858a62
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-19 Nb passages en non soumis à l''arrêté (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-19 Nb passages en non soumis à l'arrêté] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-19 Nb passages en non soumis à l'arrêté], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: fd5c0365-b61f-4803-9078-38cd9a7dacbc
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-19 Nb passages en non soumis à l''arrêté (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-19 Nb passages en non soumis à l'arrêté] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-19 Nb passages en non soumis à l'arrêté], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 150943fe-1ada-4afe-9ea9-3194b002b0a6
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-20 Nb allongements de périodicité sur débiteurs (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-20 Nb allongements de périodicité sur débiteurs] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-20 Nb allongements de périodicité sur débiteurs], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: c6690532-0647-4f43-bced-34cc67cd596c
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-20 Nb allongements de périodicité sur débiteurs (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-20 Nb allongements de périodicité sur débiteurs] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-20 Nb allongements de périodicité sur débiteurs], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 3e066cb6-846f-44c7-845f-767a48bc0a29
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-20 Nb allongements de périodicité sur débiteurs (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-20 Nb allongements de périodicité sur débiteurs] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-20 Nb allongements de périodicité sur débiteurs], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 8d6340e0-2ed7-4faa-861b-5e48a43d256b
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-11 Nb modifications de grilles générales sans décision (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-11 Nb modifications de grilles générales sans décision] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-11 Nb modifications de grilles générales sans décision], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: bea1dba1-ad79-420e-87a5-9bddc2401b59
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-11 Nb modifications de grilles générales sans décision (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-11 Nb modifications de grilles générales sans décision] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-11 Nb modifications de grilles générales sans décision], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 16b994a5-ae8b-4254-a064-eab92969f5cb
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-11 Nb modifications de grilles générales sans décision (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-11 Nb modifications de grilles générales sans décision] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-11 Nb modifications de grilles générales sans décision], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 43c6ea1b-b0b5-407f-819b-840b54bc1ce4
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-12 Nb versions de grilles rétroactives (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-12 Nb versions de grilles rétroactives] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-12 Nb versions de grilles rétroactives], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 76a302af-dd01-4ead-bc90-a461797ccade
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-12 Nb versions de grilles rétroactives (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-12 Nb versions de grilles rétroactives] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-12 Nb versions de grilles rétroactives], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 548550ea-235a-468b-a47a-6a1a2a75ed35
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-12 Nb versions de grilles rétroactives (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-12 Nb versions de grilles rétroactives] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-12 Nb versions de grilles rétroactives], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 3330a23e-7bb6-4457-b3eb-84d168fd8434
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M4-18 Nb fusions échues encore actives (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-18 Nb fusions échues encore actives] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-18 Nb fusions échues encore actives], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 2dc646f1-6d7d-45ff-83c9-825f03dfaad7
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M4-18 Nb fusions échues encore actives (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-18 Nb fusions échues encore actives] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-18 Nb fusions échues encore actives], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 662af766-4608-4f44-9fb6-18a121e9bb81
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M4-18 Nb fusions échues encore actives (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M4-18 Nb fusions échues encore actives] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M4-18 Nb fusions échues encore actives], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 6e11fa60-3d07-4baa-a7bf-25569e02e973
+
+	column 'Colonne technique'
+		isHidden
+		lineageTag: 60a2e2a2-90db-5f89-bffd-67227b22d1cb
+		isNameInferred
+		sourceColumn: [Colonne technique]
+
+	partition 'Mesures Act4' = calculated
+		mode: import
+		source = ROW ( "Colonne technique", BLANK () )
+

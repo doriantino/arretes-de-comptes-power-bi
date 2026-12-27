@@ -1,0 +1,1515 @@
+/// Mesures de l'Acte 6 · Qui a laissé faire ? (contrôles M6 : habilitations, séparation des tâches, traçabilité).
+table 'Mesures Act6'
+	lineageTag: ef2d387c-7d5b-53ca-aa32-bdfb1230c0e9
+
+	/// Utilisateurs habilités à saisir ou valider des conditions alors que leur fonction RH ne le prévoit pas.
+	measure 'M6-01 Nb habilités hors fonction' =
+			VAR Users = FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Fonc =
+			    ADDCOLUMNS (
+			        Users,
+			        "@f",
+			            VAR u = Evuti[cuti]
+			            VAR f = CALCULATE ( MAX ( ext_rh[fonction_rh] ), REMOVEFILTERS ( ext_rh ), ext_rh[cuti] = u )
+			            RETURN IF ( ISBLANK ( f ), "Générique", f )
+			    )
+			VAR Par = CALCULATETABLE ( VALUES ( Evaut[cuti] ), REMOVEFILTERS ( Evaut ), Evaut[nprgr] IN { "ACO100", "ACO200", "ACO110" } )
+			VAR Hors = FILTER ( Fonc, Evuti[cuti] IN Par && NOT [@f] IN { "Back-office conditions", "Gestionnaire clientèle", "Direction générale" } )
+			VAR _r = COUNTROWS ( Hors )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Habilitations
+		lineageTag: d2ccd232-5019-4505-9eab-dde3d0218f35
+
+	measure 'M6-01 Habilités hors fonction' =
+			VAR Users = FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Fonc =
+			    ADDCOLUMNS (
+			        Users,
+			        "@f",
+			            VAR u = Evuti[cuti]
+			            VAR f = CALCULATE ( MAX ( ext_rh[fonction_rh] ), REMOVEFILTERS ( ext_rh ), ext_rh[cuti] = u )
+			            RETURN IF ( ISBLANK ( f ), "Générique", f )
+			    )
+			VAR Par = CALCULATETABLE ( VALUES ( Evaut[cuti] ), REMOVEFILTERS ( Evaut ), Evaut[nprgr] IN { "ACO100", "ACO200", "ACO110" } )
+			VAR Hors = FILTER ( Fonc, Evuti[cuti] IN Par && NOT [@f] IN { "Back-office conditions", "Gestionnaire clientèle", "Direction générale" } )
+			RETURN IF ( NOT ISEMPTY ( Hors ), CONCATENATEX ( Hors, Evuti[cuti], ", ", Evuti[cuti], ASC ) )
+		displayFolder: Habilitations
+		lineageTag: 0f46902a-8082-475f-97ac-d87299d109b4
+
+	/// Utilisateurs qui détiennent à la fois le droit de saisir une condition et celui de la valider.
+	measure 'M6-02 Nb cumuls saisie-validation' =
+			VAR Users = FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Fonc =
+			    ADDCOLUMNS (
+			        Users,
+			        "@f",
+			            VAR u = Evuti[cuti]
+			            VAR f = CALCULATE ( MAX ( ext_rh[fonction_rh] ), REMOVEFILTERS ( ext_rh ), ext_rh[cuti] = u )
+			            RETURN IF ( ISBLANK ( f ), "Générique", f )
+			    )
+			VAR Saisie = CALCULATETABLE ( VALUES ( Evaut[cuti] ), REMOVEFILTERS ( Evaut ), Evaut[nprgr] IN { "ACO100", "ACO200" } )
+			VAR Valid = CALCULATETABLE ( VALUES ( Evaut[cuti] ), REMOVEFILTERS ( Evaut ), Evaut[nprgr] IN { "ACO110" } )
+			VAR Cumul = FILTER ( Users, Evuti[cuti] IN Saisie && Evuti[cuti] IN Valid )
+			VAR _r = COUNTROWS ( Cumul )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Habilitations
+		lineageTag: e354310c-65f3-4f1f-b517-4f5f4ee87f20
+
+	measure 'M6-02 Cumuls saisie-validation' =
+			VAR Users = FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Fonc =
+			    ADDCOLUMNS (
+			        Users,
+			        "@f",
+			            VAR u = Evuti[cuti]
+			            VAR f = CALCULATE ( MAX ( ext_rh[fonction_rh] ), REMOVEFILTERS ( ext_rh ), ext_rh[cuti] = u )
+			            RETURN IF ( ISBLANK ( f ), "Générique", f )
+			    )
+			VAR Saisie = CALCULATETABLE ( VALUES ( Evaut[cuti] ), REMOVEFILTERS ( Evaut ), Evaut[nprgr] IN { "ACO100", "ACO200" } )
+			VAR Valid = CALCULATETABLE ( VALUES ( Evaut[cuti] ), REMOVEFILTERS ( Evaut ), Evaut[nprgr] IN { "ACO110" } )
+			VAR Cumul = FILTER ( Users, Evuti[cuti] IN Saisie && Evuti[cuti] IN Valid )
+			RETURN IF ( NOT ISEMPTY ( Cumul ), CONCATENATEX ( Cumul, Evuti[cuti], ", ", Evuti[cuti], ASC ) )
+		displayFolder: Habilitations
+		lineageTag: 81568b11-6e87-4000-9968-c5a1c6d76d3a
+
+	/// Droits contraires à la fonction : comptabilisation hors back-office agence, validation ou extourne détenue par un gestionnaire clientèle.
+	measure 'M6-11 Nb droits incompatibles' =
+			VAR Users = FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Fonc =
+			    ADDCOLUMNS (
+			        Users,
+			        "@f",
+			            VAR u = Evuti[cuti]
+			            VAR f = CALCULATE ( MAX ( ext_rh[fonction_rh] ), REMOVEFILTERS ( ext_rh ), ext_rh[cuti] = u )
+			            RETURN IF ( ISBLANK ( f ), "Générique", f )
+			    )
+			VAR Droits =
+			    ADDCOLUMNS (
+			        Fonc,
+			        "@n",
+			            VAR u = Evuti[cuti]
+			            VAR f = [@f]
+			            RETURN
+			                CALCULATE (
+			                    COUNTROWS ( Evaut ),
+			                    REMOVEFILTERS ( Evaut ),
+			                    Evaut[cuti] = u,
+			                    FILTER ( ALL ( Evaut[nprgr] ),
+			                        ( Evaut[nprgr] = "CPT100" && f <> "Back-office agence" )
+			                            || ( Evaut[nprgr] IN { "ACO110", "EXT110" } && f = "Gestionnaire clientèle" ) )
+			                ) + 0
+			    )
+			VAR _r = SUMX ( Droits, [@n] )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Habilitations
+		lineageTag: 45c9584a-bc2e-4433-9601-29c950b2350c
+
+	measure 'M6-11 Nb utilisateurs aux droits incompatibles' =
+			VAR Users = FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Fonc =
+			    ADDCOLUMNS (
+			        Users,
+			        "@f",
+			            VAR u = Evuti[cuti]
+			            VAR f = CALCULATE ( MAX ( ext_rh[fonction_rh] ), REMOVEFILTERS ( ext_rh ), ext_rh[cuti] = u )
+			            RETURN IF ( ISBLANK ( f ), "Générique", f )
+			    )
+			VAR Droits =
+			    ADDCOLUMNS (
+			        Fonc,
+			        "@n",
+			            VAR u = Evuti[cuti]
+			            VAR f = [@f]
+			            RETURN
+			                CALCULATE (
+			                    COUNTROWS ( Evaut ),
+			                    REMOVEFILTERS ( Evaut ),
+			                    Evaut[cuti] = u,
+			                    FILTER ( ALL ( Evaut[nprgr] ),
+			                        ( Evaut[nprgr] = "CPT100" && f <> "Back-office agence" )
+			                            || ( Evaut[nprgr] IN { "ACO110", "EXT110" } && f = "Gestionnaire clientèle" ) )
+			                ) + 0
+			    )
+			VAR _r = COUNTROWS ( FILTER ( Droits, [@n] > 0 ) )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Habilitations
+		lineageTag: a6466861-5852-4d36-a45c-cb090079b642
+
+	/// Utilisateurs rattachés à une agence dont un droit s'exerce sur toutes les agences.
+	measure 'M6-16 Nb droits multi-agences' =
+			VAR Users = FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Fonc =
+			    ADDCOLUMNS (
+			        Users,
+			        "@f",
+			            VAR u = Evuti[cuti]
+			            VAR f = CALCULATE ( MAX ( ext_rh[fonction_rh] ), REMOVEFILTERS ( ext_rh ), ext_rh[cuti] = u )
+			            RETURN IF ( ISBLANK ( f ), "Générique", f )
+			    )
+			VAR Tous = CALCULATETABLE ( VALUES ( Evaut[cuti] ), REMOVEFILTERS ( Evaut ), Evaut[agaut] = "*" )
+			VAR Multi = FILTER ( Users, Evuti[age] <> "00099" && Evuti[cuti] IN Tous )
+			VAR _r = COUNTROWS ( Multi )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Habilitations
+		lineageTag: 710e5d0a-33bb-48ca-b2a6-14009c7e6202
+
+	measure 'M6-16 Droits multi-agences' =
+			VAR Users = FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Fonc =
+			    ADDCOLUMNS (
+			        Users,
+			        "@f",
+			            VAR u = Evuti[cuti]
+			            VAR f = CALCULATE ( MAX ( ext_rh[fonction_rh] ), REMOVEFILTERS ( ext_rh ), ext_rh[cuti] = u )
+			            RETURN IF ( ISBLANK ( f ), "Générique", f )
+			    )
+			VAR Tous = CALCULATETABLE ( VALUES ( Evaut[cuti] ), REMOVEFILTERS ( Evaut ), Evaut[agaut] = "*" )
+			VAR Multi = FILTER ( Users, Evuti[age] <> "00099" && Evuti[cuti] IN Tous )
+			RETURN IF ( NOT ISEMPTY ( Multi ), CONCATENATEX ( Multi, Evuti[cuti], ", ", Evuti[cuti], ASC ) )
+		displayFolder: Habilitations
+		lineageTag: 53130c79-3f8c-47a7-97e8-6e3b8d42d5aa
+
+	/// Droits dont la revue des habilitations a demandé le retrait, toujours actifs dans Amplitude.
+	measure 'M6-20 Nb droits à retirer' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR Users = FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Fonc =
+			    ADDCOLUMNS (
+			        Users,
+			        "@f",
+			            VAR u = Evuti[cuti]
+			            VAR f = CALCULATE ( MAX ( ext_rh[fonction_rh] ), REMOVEFILTERS ( ext_rh ), ext_rh[cuti] = u )
+			            RETURN IF ( ISBLANK ( f ), "Générique", f )
+			    )
+			VAR Actifs = SELECTCOLUMNS ( CALCULATETABLE ( SUMMARIZE ( Evaut, Evaut[cuti], Evaut[nprgr] ), REMOVEFILTERS ( Evaut ) ), "u", Evaut[cuti], "p", Evaut[nprgr] )
+			VAR Users1 = SELECTCOLUMNS ( Users, "u", Evuti[cuti] )
+			VAR ARetirer =
+			    FILTER (
+			        CALCULATETABLE ( ext_revue_hab, REMOVEFILTERS ( ext_revue_hab ) ),
+			        ext_revue_hab[conclusion] = "RETIRER" && ISBLANK ( ext_revue_hab[realise_le] ) && ext_revue_hab[date_revue] <= FinPeriode
+			            && ext_revue_hab[cuti] IN Users1 && ( ext_revue_hab[cuti], ext_revue_hab[nprgr] ) IN Actifs
+			    )
+			VAR _r = COUNTROWS ( ARetirer )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Habilitations
+		lineageTag: c14281ea-1c17-4244-bcd0-d3ece89ef98d
+
+	/// Droits à retirer dont la date limite fixée par la revue est dépassée.
+	measure 'M6-20 Nb droits à retirer hors délai' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR Users = FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Fonc =
+			    ADDCOLUMNS (
+			        Users,
+			        "@f",
+			            VAR u = Evuti[cuti]
+			            VAR f = CALCULATE ( MAX ( ext_rh[fonction_rh] ), REMOVEFILTERS ( ext_rh ), ext_rh[cuti] = u )
+			            RETURN IF ( ISBLANK ( f ), "Générique", f )
+			    )
+			VAR Actifs = SELECTCOLUMNS ( CALCULATETABLE ( SUMMARIZE ( Evaut, Evaut[cuti], Evaut[nprgr] ), REMOVEFILTERS ( Evaut ) ), "u", Evaut[cuti], "p", Evaut[nprgr] )
+			VAR Users1 = SELECTCOLUMNS ( Users, "u", Evuti[cuti] )
+			VAR ARetirer =
+			    FILTER (
+			        CALCULATETABLE ( ext_revue_hab, REMOVEFILTERS ( ext_revue_hab ) ),
+			        ext_revue_hab[conclusion] = "RETIRER" && ISBLANK ( ext_revue_hab[realise_le] ) && ext_revue_hab[date_revue] <= FinPeriode
+			            && ext_revue_hab[cuti] IN Users1 && ( ext_revue_hab[cuti], ext_revue_hab[nprgr] ) IN Actifs
+			    )
+			VAR _r = COUNTROWS ( FILTER ( ARetirer, ext_revue_hab[date_limite] < FinPeriode ) )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Habilitations
+		lineageTag: abff637c-3bc8-4bf6-bfaf-6f7809724c49
+
+	measure 'M6-20 Droits à retirer' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR Users = FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Fonc =
+			    ADDCOLUMNS (
+			        Users,
+			        "@f",
+			            VAR u = Evuti[cuti]
+			            VAR f = CALCULATE ( MAX ( ext_rh[fonction_rh] ), REMOVEFILTERS ( ext_rh ), ext_rh[cuti] = u )
+			            RETURN IF ( ISBLANK ( f ), "Générique", f )
+			    )
+			VAR Actifs = SELECTCOLUMNS ( CALCULATETABLE ( SUMMARIZE ( Evaut, Evaut[cuti], Evaut[nprgr] ), REMOVEFILTERS ( Evaut ) ), "u", Evaut[cuti], "p", Evaut[nprgr] )
+			VAR Users1 = SELECTCOLUMNS ( Users, "u", Evuti[cuti] )
+			VAR ARetirer =
+			    FILTER (
+			        CALCULATETABLE ( ext_revue_hab, REMOVEFILTERS ( ext_revue_hab ) ),
+			        ext_revue_hab[conclusion] = "RETIRER" && ISBLANK ( ext_revue_hab[realise_le] ) && ext_revue_hab[date_revue] <= FinPeriode
+			            && ext_revue_hab[cuti] IN Users1 && ( ext_revue_hab[cuti], ext_revue_hab[nprgr] ) IN Actifs
+			    )
+			RETURN IF ( NOT ISEMPTY ( ARetirer ), CONCATENATEX ( ARetirer, ext_revue_hab[cuti] & " (" & ext_revue_hab[nprgr] & ")", ", ", ext_revue_hab[cuti], ASC ) )
+		displayFolder: Habilitations
+		lineageTag: 114a2828-83da-4a44-9ad2-8ee5a6f78bb1
+
+	/// Traitements d'arrêté relancés manuellement par un utilisateur extérieur au back-office conditions.
+	measure 'M6-12 Nb relances manuelles' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR BOC = CALCULATETABLE ( VALUES ( ext_rh[cuti] ), REMOVEFILTERS ( ext_rh ), ext_rh[fonction_rh] = "Back-office conditions" )
+			VAR T =
+			    FILTER (
+			        CALCULATETABLE ( ext_traitement, REMOVEFILTERS ( ext_traitement ) ),
+			        ext_traitement[mode] = "MANUEL" && ext_traitement[date] >= DebutPeriode && ext_traitement[date] <= FinPeriode && NOT ext_traitement[cuti] IN BOC
+			            && ( NOT ISCROSSFILTERED ( Agences ) || ext_traitement[age] IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || ext_traitement[cuti] IN VALUES ( Evuti[cuti] ) )
+			    )
+			VAR _r = COUNTROWS ( T )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Traitements
+		lineageTag: 30d50a62-9689-47d2-bf15-ea22c67b7943
+
+	measure 'M6-12 Nb traitements manuels' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			RETURN CALCULATE ( COUNTROWS ( ext_traitement ), ext_traitement[mode] = "MANUEL", ext_traitement[date] >= DebutPeriode, ext_traitement[date] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( ext_traitement[age] ), ( NOT ISCROSSFILTERED ( Agences ) || ext_traitement[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+		formatString: #,0
+		displayFolder: Traitements
+		lineageTag: e086ee0d-ffde-4a46-a259-26307484490e
+
+	/// Modifications de conditions ou de comptes faites avec un compte générique (administrateur ou technique).
+	measure 'M6-03 Nb actions de comptes génériques' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR Gen = CALCULATETABLE ( VALUES ( Evuti[cuti] ), REMOVEFILTERS ( Evuti ), Evuti[puti] IN { "ADM", "INT" } )
+			VAR _r = COUNTROWS ( FILTER ( CALCULATETABLE ( Bkhcond, REMOVEFILTERS ( Bkhcond ) ), Bkhcond[dmo] >= DebutPeriode && Bkhcond[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || LEFT ( Bkhcond[cle], 5 ) IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkhcond[uti] IN VALUES ( Evuti[cuti] ) ) && Bkhcond[uti] IN Gen ) ) + COUNTROWS ( FILTER ( CALCULATETABLE ( Bkhiccp, REMOVEFILTERS ( Bkhiccp ) ), Bkhiccp[dmo] >= DebutPeriode && Bkhiccp[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkhiccp[age] IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkhiccp[uti] IN VALUES ( Evuti[cuti] ) ) && Bkhiccp[uti] IN Gen ) )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Traçabilité
+		lineageTag: e0792e94-6319-4af2-8689-b7e8c7f2d7f6
+
+	measure 'M6-03 Nb comptes génériques' = CALCULATE ( COUNTROWS ( Evuti ), Evuti[puti] IN { "ADM", "INT" } ) + 0
+		formatString: #,0
+		displayFolder: Traçabilité
+		lineageTag: 9c7a8278-5c01-4532-b892-d110ed19457b
+
+	measure 'M6-03 Nb écritures de comptes génériques' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR Gen = CALCULATETABLE ( VALUES ( Evuti[cuti] ), REMOVEFILTERS ( Evuti ), Evuti[puti] IN { "ADM", "INT" } )
+			RETURN CALCULATE ( COUNTROWS ( bkhis ), bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), NOT bkhis[ope] IN { "AGI", "ICR" }, TREATAS ( Gen, bkhis[uti] ) ) + 0
+		formatString: #,0
+		displayFolder: Traçabilité
+		lineageTag: 9720f9d2-8aa1-4af0-8047-a81cc4345c75
+
+	/// Modifications de conditions ou de comptes faites le week-end, avant 7 h 30 ou après 18 h 30.
+	measure 'M6-07 Nb modifications hors heures' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR _r = COUNTROWS ( FILTER ( CALCULATETABLE ( Bkhcond, REMOVEFILTERS ( Bkhcond ) ), Bkhcond[dmo] >= DebutPeriode && Bkhcond[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || LEFT ( Bkhcond[cle], 5 ) IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkhcond[uti] IN VALUES ( Evuti[cuti] ) ) && ( WEEKDAY ( Bkhcond[dmo], 2 ) >= 6 || VAR p = SEARCH ( ":", Bkhcond[hmo], 1, 0 ) VAR m = IF ( p > 0, VALUE ( LEFT ( Bkhcond[hmo], p - 1 ) ) * 60 + VALUE ( MID ( Bkhcond[hmo], p + 1, 2 ) ), 720 ) RETURN m < 450 || m > 1110 ) ) ) + COUNTROWS ( FILTER ( CALCULATETABLE ( Bkhiccp, REMOVEFILTERS ( Bkhiccp ) ), Bkhiccp[dmo] >= DebutPeriode && Bkhiccp[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkhiccp[age] IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkhiccp[uti] IN VALUES ( Evuti[cuti] ) ) && ( WEEKDAY ( Bkhiccp[dmo], 2 ) >= 6 || VAR p = SEARCH ( ":", Bkhiccp[hmo], 1, 0 ) VAR m = IF ( p > 0, VALUE ( LEFT ( Bkhiccp[hmo], p - 1 ) ) * 60 + VALUE ( MID ( Bkhiccp[hmo], p + 1, 2 ) ), 720 ) RETURN m < 450 || m > 1110 ) ) )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Traçabilité
+		lineageTag: c67e23c6-a17e-4e23-9117-b84c73f15572
+
+	/// Modifications des paramètres du compte qui changent le calcul des agios : arrêté, périodicité, fusion, chapitre, taxe, contentieux.
+	measure 'M6-10 Nb modifications sensibles' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR T = FILTER ( CALCULATETABLE ( Bkhiccp, REMOVEFILTERS ( Bkhiccp ) ), Bkhiccp[dmo] >= DebutPeriode && Bkhiccp[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkhiccp[age] IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkhiccp[uti] IN VALUES ( Evuti[cuti] ) ) && Bkhiccp[lib] IN { "arr", "parrd", "parrc", "fus_ncp", "cha", "tax", "ctx" } )
+			VAR _r = COUNTROWS ( T )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Traçabilité
+		lineageTag: 9eb94973-08f3-4c07-bf7f-da09c3e2017b
+
+	/// Conditions dont la dernière modification n'a pas de ligne dans l'historique des conditions : la piste d'audit est rompue.
+	measure 'M6-14 Nb modifications sans trace' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR Hist = SELECTCOLUMNS ( ALL ( Bkhcond[cle], Bkhcond[dmo] ), "k", Bkhcond[cle], "d", Bkhcond[dmo] )
+			VAR Aco =
+			    FILTER (
+			        CALCULATETABLE ( Bkaco, REMOVEFILTERS ( Bkaco ) ),
+			        Bkaco[dmo] >= DebutPeriode && Bkaco[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkaco[cuti] IN VALUES ( Evuti[cuti] ) )
+			            && NOT ( LEFT ( Bkaco[age] & "     ", 5 ) & LEFT ( Bkaco[dev] & "   ", 3 ) & "   " & Bkaco[ban] & IF ( Bkaco[cli] & Bkaco[ncp] & Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[pro] & "   ", 3 ) & IF ( Bkaco[ncp] & Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[cli] & "               ", 15 ) & IF ( Bkaco[suf] & Bkaco[cha] <> "", LEFT ( Bkaco[ncp] & "           ", 11 ) & IF ( Bkaco[cha] <> "", LEFT ( Bkaco[suf] & "  ", 2 ) & Bkaco[cha], Bkaco[suf] ), Bkaco[ncp] ), Bkaco[cli] ), Bkaco[pro] ), Bkaco[dmo] ) IN Hist
+			    )
+			VAR _r = COUNTROWS ( Aco )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Traçabilité
+		lineageTag: 9deaad52-5800-4baf-8a67-0a83355f4917
+
+	/// Plus grand nombre de modifications de conditions et de comptes faites par un même utilisateur en un mois.
+	measure 'M6-17 Pic d''activité d''un agent' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR Mods =
+			    UNION (
+			        SELECTCOLUMNS ( FILTER ( CALCULATETABLE ( Bkhcond, REMOVEFILTERS ( Bkhcond ) ), Bkhcond[dmo] >= DebutPeriode && Bkhcond[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || LEFT ( Bkhcond[cle], 5 ) IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkhcond[uti] IN VALUES ( Evuti[cuti] ) )  ), "u", Bkhcond[uti], "m", YEAR ( Bkhcond[dmo] ) * 100 + MONTH ( Bkhcond[dmo] ) ),
+			        SELECTCOLUMNS ( FILTER ( CALCULATETABLE ( Bkhiccp, REMOVEFILTERS ( Bkhiccp ) ), Bkhiccp[dmo] >= DebutPeriode && Bkhiccp[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkhiccp[age] IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkhiccp[uti] IN VALUES ( Evuti[cuti] ) )  ), "u", Bkhiccp[uti], "m", YEAR ( Bkhiccp[dmo] ) * 100 + MONTH ( Bkhiccp[dmo] ) )
+			    )
+			VAR Vol = GROUPBY ( Mods, [u], [m], "n", SUMX ( CURRENTGROUP (), 1 ) )
+			VAR Maxi = MAXX ( Vol, [n] )
+			VAR _r = Maxi
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Traçabilité
+		lineageTag: fb8d9ef9-6e73-45ac-8eb7-708e82c739f6
+
+	measure 'M6-17 Agent et mois du pic' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR Mods =
+			    UNION (
+			        SELECTCOLUMNS ( FILTER ( CALCULATETABLE ( Bkhcond, REMOVEFILTERS ( Bkhcond ) ), Bkhcond[dmo] >= DebutPeriode && Bkhcond[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || LEFT ( Bkhcond[cle], 5 ) IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkhcond[uti] IN VALUES ( Evuti[cuti] ) )  ), "u", Bkhcond[uti], "m", YEAR ( Bkhcond[dmo] ) * 100 + MONTH ( Bkhcond[dmo] ) ),
+			        SELECTCOLUMNS ( FILTER ( CALCULATETABLE ( Bkhiccp, REMOVEFILTERS ( Bkhiccp ) ), Bkhiccp[dmo] >= DebutPeriode && Bkhiccp[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkhiccp[age] IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkhiccp[uti] IN VALUES ( Evuti[cuti] ) )  ), "u", Bkhiccp[uti], "m", YEAR ( Bkhiccp[dmo] ) * 100 + MONTH ( Bkhiccp[dmo] ) )
+			    )
+			VAR Vol = GROUPBY ( Mods, [u], [m], "n", SUMX ( CURRENTGROUP (), 1 ) )
+			VAR Maxi = MAXX ( Vol, [n] )
+			VAR Pic = TOPN ( 1, Vol, [n], DESC, [u], ASC )
+			RETURN IF ( Maxi > 0, MAXX ( Pic, [u] ) & " · " & FORMAT ( DATE ( INT ( MAXX ( Pic, [m] ) / 100 ), MOD ( MAXX ( Pic, [m] ), 100 ), 1 ), "mmmm yyyy" ) )
+		displayFolder: Traçabilité
+		lineageTag: 33b8c433-b9c6-46ac-9d5a-ce22276d0b3b
+
+	measure 'M6-17 Moyenne mensuelle par agent' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR Mods =
+			    UNION (
+			        SELECTCOLUMNS ( FILTER ( CALCULATETABLE ( Bkhcond, REMOVEFILTERS ( Bkhcond ) ), Bkhcond[dmo] >= DebutPeriode && Bkhcond[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || LEFT ( Bkhcond[cle], 5 ) IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkhcond[uti] IN VALUES ( Evuti[cuti] ) )  ), "u", Bkhcond[uti], "m", YEAR ( Bkhcond[dmo] ) * 100 + MONTH ( Bkhcond[dmo] ) ),
+			        SELECTCOLUMNS ( FILTER ( CALCULATETABLE ( Bkhiccp, REMOVEFILTERS ( Bkhiccp ) ), Bkhiccp[dmo] >= DebutPeriode && Bkhiccp[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkhiccp[age] IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkhiccp[uti] IN VALUES ( Evuti[cuti] ) )  ), "u", Bkhiccp[uti], "m", YEAR ( Bkhiccp[dmo] ) * 100 + MONTH ( Bkhiccp[dmo] ) )
+			    )
+			VAR Vol = GROUPBY ( Mods, [u], [m], "n", SUMX ( CURRENTGROUP (), 1 ) )
+			VAR Maxi = MAXX ( Vol, [n] )
+			RETURN AVERAGEX ( Vol, [n] )
+		formatString: #,0.0
+		displayFolder: Traçabilité
+		lineageTag: 3df3b4d8-7775-49a6-8944-9328fc7e08c0
+
+	/// Conditions posées ou comptes modifiés par un collaborateur sur ses propres comptes ou ceux de son foyer.
+	measure 'M6-08 Nb actions sur ses propres comptes' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR RH = FILTER ( ALL ( ext_rh[cuti], ext_rh[cli], ext_rh[cli_foyer] ), ext_rh[cuti] <> "" )
+			VAR Own = DISTINCT ( FILTER ( UNION ( SELECTCOLUMNS ( RH, "u", ext_rh[cuti], "c", ext_rh[cli] ), SELECTCOLUMNS ( RH, "u", ext_rh[cuti], "c", ext_rh[cli_foyer] ) ), [c] <> "" ) )
+			VAR OwnCpt = SELECTCOLUMNS ( GENERATE ( Own, VAR c = [c] RETURN CALCULATETABLE ( SELECTCOLUMNS ( Bkcom, "n", Bkcom[ncp] ), REMOVEFILTERS ( Bkcom ), REMOVEFILTERS ( Agences ), REMOVEFILTERS ( bkcli ), REMOVEFILTERS ( Bkchap ), Bkcom[cli] = c ) ), "u", [u], "n", [n] )
+			VAR SurAco = FILTER ( CALCULATETABLE ( Bkaco, REMOVEFILTERS ( Bkaco ), TREATAS ( Own, Bkaco[cuti], Bkaco[cli] ) ), Bkaco[dmo] >= DebutPeriode && Bkaco[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkaco[age] IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkaco[cuti] IN VALUES ( Evuti[cuti] ) ) )
+			VAR SurCpt = FILTER ( CALCULATETABLE ( Bkhiccp, REMOVEFILTERS ( Bkhiccp ), TREATAS ( OwnCpt, Bkhiccp[uti], Bkhiccp[ncp] ) ), Bkhiccp[dmo] >= DebutPeriode && Bkhiccp[dmo] <= FinPeriode && ( NOT ISCROSSFILTERED ( Agences ) || Bkhiccp[age] IN VALUES ( Agences[cacc] ) ) && ( NOT ISCROSSFILTERED ( Evuti ) || Bkhiccp[uti] IN VALUES ( Evuti[cuti] ) ) )
+			VAR _r = COUNTROWS ( SurAco ) + COUNTROWS ( SurCpt )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Conflits d'intérêts
+		lineageTag: 25e1a65c-fc66-4417-ba0f-3899ea81e551
+
+	/// Clients au tarif du personnel qui ne figurent pas dans le fichier RH : un avantage sans droit.
+	measure 'M6-09 Nb profils personnel hors effectif' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Derniers = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( Bkprocli[cli] ), "@d", CALCULATE ( MAX ( Bkprocli[dpro] ) ) ), REMOVEFILTERS ( Bkprocli ), Bkprocli[dpro] <= FinPeriode )
+			VAR Actuels = CALCULATETABLE ( VALUES ( Bkprocli[cli] ), REMOVEFILTERS ( Bkprocli ), TREATAS ( Derniers, Bkprocli[cli], Bkprocli[dpro] ), Bkprocli[pro] = "PER" )
+			VAR Effectif = CALCULATETABLE ( VALUES ( ext_rh[cli] ), REMOVEFILTERS ( ext_rh ) )
+			VAR Hors = EXCEPT ( Actuels, Effectif )
+			RETURN CALCULATE ( COUNTROWS ( bkcli ), REMOVEFILTERS ( bkcli ), FILTER ( ALL ( bkcli[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkcli[age] IN VALUES ( Agences[cacc] ) ) ), TREATAS ( Hors, bkcli[cli] ) ) + 0
+		formatString: #,0
+		displayFolder: Conflits d'intérêts
+		lineageTag: a633c533-0649-4389-b102-f01e4ac7c816
+
+	/// Écritures saisies ou validées par un collaborateur après sa date de départ de la banque.
+	measure 'M6-04 Nb actions après départ' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR Dep = FILTER ( ALL ( ext_rh[cuti], ext_rh[date_depart] ), ext_rh[cuti] <> "" && NOT ISBLANK ( ext_rh[date_depart] ) && ( NOT ISCROSSFILTERED ( Evuti ) || ext_rh[cuti] IN VALUES ( Evuti[cuti] ) ) )
+			VAR Act =
+			    ADDCOLUMNS (
+			        Dep,
+			        "@n",
+			            VAR u = ext_rh[cuti]
+			            VAR d = ext_rh[date_depart]
+			            RETURN
+			                CALCULATE (
+			                    COUNTROWS ( bkhis ), bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), bkhis[dco] > d, NOT bkhis[ope] IN { "AGI", "ICR" },
+			                    FILTER ( ALL ( bkhis[uti], bkhis[uta] ), bkhis[uti] = u || bkhis[uta] = u )
+			                ) + 0
+			    )
+			VAR _r = SUMX ( Act, [@n] )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Départs
+		lineageTag: 6ee8f66b-a67c-4416-ba42-f57436951a65
+
+	/// Collaborateurs partis dont l'identifiant a encore servi après le départ.
+	measure 'M6-04 Nb partis encore actifs' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR Dep = FILTER ( ALL ( ext_rh[cuti], ext_rh[date_depart] ), ext_rh[cuti] <> "" && NOT ISBLANK ( ext_rh[date_depart] ) && ( NOT ISCROSSFILTERED ( Evuti ) || ext_rh[cuti] IN VALUES ( Evuti[cuti] ) ) )
+			VAR Act =
+			    ADDCOLUMNS (
+			        Dep,
+			        "@n",
+			            VAR u = ext_rh[cuti]
+			            VAR d = ext_rh[date_depart]
+			            RETURN
+			                CALCULATE (
+			                    COUNTROWS ( bkhis ), bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), bkhis[dco] > d, NOT bkhis[ope] IN { "AGI", "ICR" },
+			                    FILTER ( ALL ( bkhis[uti], bkhis[uta] ), bkhis[uti] = u || bkhis[uta] = u )
+			                ) + 0
+			    )
+			VAR _r = COUNTROWS ( FILTER ( Act, [@n] > 0 ) )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Départs
+		lineageTag: 42a43b28-3391-464d-8a05-0265c657c21a
+
+	measure 'M6-04 Nb collaborateurs partis' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR Dep = FILTER ( ALL ( ext_rh[cuti], ext_rh[date_depart] ), ext_rh[cuti] <> "" && NOT ISBLANK ( ext_rh[date_depart] ) && ( NOT ISCROSSFILTERED ( Evuti ) || ext_rh[cuti] IN VALUES ( Evuti[cuti] ) ) )
+			VAR Act =
+			    ADDCOLUMNS (
+			        Dep,
+			        "@n",
+			            VAR u = ext_rh[cuti]
+			            VAR d = ext_rh[date_depart]
+			            RETURN
+			                CALCULATE (
+			                    COUNTROWS ( bkhis ), bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), bkhis[dco] > d, NOT bkhis[ope] IN { "AGI", "ICR" },
+			                    FILTER ( ALL ( bkhis[uti], bkhis[uta] ), bkhis[uti] = u || bkhis[uta] = u )
+			                ) + 0
+			    )
+			VAR _r = COUNTROWS ( FILTER ( Dep, ext_rh[date_depart] <= FinPeriode ) )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Départs
+		lineageTag: 9890eedc-a3bf-433d-9740-b559be7e0e49
+
+	measure 'M6-04 Partis encore actifs' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR Dep = FILTER ( ALL ( ext_rh[cuti], ext_rh[date_depart] ), ext_rh[cuti] <> "" && NOT ISBLANK ( ext_rh[date_depart] ) && ( NOT ISCROSSFILTERED ( Evuti ) || ext_rh[cuti] IN VALUES ( Evuti[cuti] ) ) )
+			VAR Act =
+			    ADDCOLUMNS (
+			        Dep,
+			        "@n",
+			            VAR u = ext_rh[cuti]
+			            VAR d = ext_rh[date_depart]
+			            RETURN
+			                CALCULATE (
+			                    COUNTROWS ( bkhis ), bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), bkhis[dco] > d, NOT bkhis[ope] IN { "AGI", "ICR" },
+			                    FILTER ( ALL ( bkhis[uti], bkhis[uta] ), bkhis[uti] = u || bkhis[uta] = u )
+			                ) + 0
+			    )
+			VAR A = FILTER ( Act, [@n] > 0 )
+			RETURN IF ( NOT ISEMPTY ( A ), CONCATENATEX ( A, ext_rh[cuti] & " (" & FORMAT ( [@n], "#,0" ) & ")", ", ", [@n], DESC ) )
+		displayFolder: Départs
+		lineageTag: 59219b6c-673b-48e7-9228-ffb55b4553f0
+
+	/// Débits passés grâce à un valideur, au-delà de la provision ou de l'autorisation du compte.
+	measure 'M6-05 Nb débits forcés' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR _r = CALCULATE ( COUNTROWS ( bkhis ), bkhis[uta] <> "", bkhis[sen] = "D", NOT bkhis[ope] IN { "EXT", "REP" }, bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), KEEPFILTERS ( FILTER ( ALL ( bkhis[uta] ), ( NOT ISCROSSFILTERED ( Evuti ) || bkhis[uta] IN VALUES ( Evuti[cuti] ) ) ) ) )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Forçages
+		lineageTag: ab6b11ae-a081-4f30-b525-b1b54ab3be76
+
+	measure 'M6-05 Montant des débits forcés' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR _r = CALCULATE ( SUM ( bkhis[mon] ), bkhis[uta] <> "", bkhis[sen] = "D", NOT bkhis[ope] IN { "EXT", "REP" }, bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), KEEPFILTERS ( FILTER ( ALL ( bkhis[uta] ), ( NOT ISCROSSFILTERED ( Evuti ) || bkhis[uta] IN VALUES ( Evuti[cuti] ) ) ) ) )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Forçages
+		lineageTag: 80a723bf-76b9-4f37-9267-751e00d640f2
+
+	measure 'M6-05 Nb valideurs de forçages' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR _r = CALCULATE ( DISTINCTCOUNT ( bkhis[uta] ), bkhis[uta] <> "", bkhis[sen] = "D", NOT bkhis[ope] IN { "EXT", "REP" }, bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), KEEPFILTERS ( FILTER ( ALL ( bkhis[uta] ), ( NOT ISCROSSFILTERED ( Evuti ) || bkhis[uta] IN VALUES ( Evuti[cuti] ) ) ) ) )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Forçages
+		lineageTag: 92fcf956-4ef0-4f88-a678-852c9519a17f
+
+	/// Nombre de débits forcés validés par le valideur le plus actif.
+	measure 'M6-06 Forçages du 1er valideur' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR V = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( bkhis[uta] ), "@n", CALCULATE ( COUNTROWS ( bkhis ) ) ), bkhis[uta] <> "", bkhis[sen] = "D", NOT bkhis[ope] IN { "EXT", "REP" }, bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), KEEPFILTERS ( FILTER ( ALL ( bkhis[uta] ), ( NOT ISCROSSFILTERED ( Evuti ) || bkhis[uta] IN VALUES ( Evuti[cuti] ) ) ) ) )
+			VAR Maxi = MAXX ( V, [@n] )
+			VAR _r = Maxi
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Forçages
+		lineageTag: 73a2adaa-eddc-4c45-a2cd-6c8c5daa8bbd
+
+	measure 'M6-06 Premier valideur de forçages' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR V = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( bkhis[uta] ), "@n", CALCULATE ( COUNTROWS ( bkhis ) ) ), bkhis[uta] <> "", bkhis[sen] = "D", NOT bkhis[ope] IN { "EXT", "REP" }, bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), KEEPFILTERS ( FILTER ( ALL ( bkhis[uta] ), ( NOT ISCROSSFILTERED ( Evuti ) || bkhis[uta] IN VALUES ( Evuti[cuti] ) ) ) ) )
+			VAR Maxi = MAXX ( V, [@n] )
+			RETURN IF ( Maxi > 0, CONCATENATEX ( FILTER ( V, [@n] = Maxi ), bkhis[uta], ", " ) & " (" & FORMAT ( Maxi, "#,0" ) & ")" )
+		displayFolder: Forçages
+		lineageTag: 24209fc1-0ed3-40c2-a546-c6c60b6a8a16
+
+	measure 'M6-06 Part du 1er valideur' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR V = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( bkhis[uta] ), "@n", CALCULATE ( COUNTROWS ( bkhis ) ) ), bkhis[uta] <> "", bkhis[sen] = "D", NOT bkhis[ope] IN { "EXT", "REP" }, bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), KEEPFILTERS ( FILTER ( ALL ( bkhis[uta] ), ( NOT ISCROSSFILTERED ( Evuti ) || bkhis[uta] IN VALUES ( Evuti[cuti] ) ) ) ) )
+			VAR Maxi = MAXX ( V, [@n] )
+			RETURN DIVIDE ( Maxi, SUMX ( V, [@n] ) )
+		formatString: 0.0 %
+		displayFolder: Forçages
+		lineageTag: 81ff105c-ea18-4705-b55f-d6674dbd1095
+
+	/// Extournes d'agios saisies et validées par la même personne.
+	measure 'M6-18 Nb extournes auto-validées' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR _r = CALCULATE ( COUNTROWS ( bkhis ), bkhis[ope] = "EXT", bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), FILTER ( ALL ( bkhis[uti], bkhis[uta] ), bkhis[uti] = bkhis[uta] && ( NOT ISCROSSFILTERED ( Evuti ) || bkhis[uti] IN VALUES ( Evuti[cuti] ) ) ) )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Forçages
+		lineageTag: 838a24ec-f5f3-4158-b4c0-f054f8913d65
+
+	measure 'M6-18 Montant des extournes auto-validées' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR _r = CALCULATE ( SUM ( bkhis[mon] ), bkhis[ope] = "EXT", bkhis[dco] >= DebutPeriode, bkhis[dco] <= FinPeriode, KEEPFILTERS ( FILTER ( ALL ( bkhis[age] ), ( NOT ISCROSSFILTERED ( Agences ) || bkhis[age] IN VALUES ( Agences[cacc] ) ) ) ), FILTER ( ALL ( bkhis[uti], bkhis[uta] ), bkhis[uti] = bkhis[uta] && ( NOT ISCROSSFILTERED ( Evuti ) || bkhis[uti] IN VALUES ( Evuti[cuti] ) ) ) )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Forçages
+		lineageTag: 1497353c-cd77-426c-9dc4-c6d817330584
+
+	/// Autorisations de découvert mises en place le jour de l'ouverture du compte, saisies et validées par la même personne.
+	measure 'M6-15 Nb autorisations accordées seul' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			VAR T = FILTER ( Bkautc, Bkautc[debut] = RELATED ( Bkcom[dou] ) && Bkautc[uti] = Bkautc[uta] && Bkautc[debut] >= DebutPeriode && Bkautc[debut] <= FinPeriode )
+			VAR _r = COUNTROWS ( T )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Forçages
+		lineageTag: 937a4ed2-c683-4713-bc07-2a7a00370009
+
+	/// Taux de base dont la valeur ne figure dans aucune modification tracée de l'historique des conditions.
+	measure 'M6-19 Nb taux de base sans trace' =
+			VAR FinPeriode = [Date d'étude]
+			VAR Codes = ALL ( Bktxb[cod] )
+			VAR Hist = ADDCOLUMNS ( FILTER ( ALL ( Bkhcond[cle], Bkhcond[nova] ), Bkhcond[cle] IN Codes ), "@v", IFERROR ( VALUE ( SUBSTITUTE ( Bkhcond[nova], ".", "," ) ), -1 ) )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            CALCULATETABLE ( Bktxb, REMOVEFILTERS ( Bktxb ) ),
+			            Bktxb[dat] <= FinPeriode
+			                && VAR c = Bktxb[cod] VAR t = Bktxb[tau] RETURN ISEMPTY ( FILTER ( Hist, Bkhcond[cle] = c && [@v] = t ) )
+			        )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Traçabilité
+		lineageTag: 1b4c9b34-9372-4480-9a00-85d6b8f09a20
+
+	/// Nombre de types d'alerte d'habilitation ou de séparation des tâches qui touchent l'utilisateur.
+	measure 'M6 Nb alertes' =
+			VAR _r = SUMX ( VALUES ( Evuti[cuti] ), IF ( [M6-01 Nb habilités hors fonction] > 0, 1, 0 ) + IF ( [M6-02 Nb cumuls saisie-validation] > 0, 1, 0 ) + IF ( [M6-11 Nb droits incompatibles] > 0, 1, 0 ) + IF ( [M6-16 Nb droits multi-agences] > 0, 1, 0 ) + IF ( [M6-20 Nb droits à retirer] > 0, 1, 0 ) + IF ( [M6-04 Nb actions après départ] > 0, 1, 0 ) + IF ( [M6-18 Nb extournes auto-validées] > 0, 1, 0 ) + IF ( [M6-08 Nb actions sur ses propres comptes] > 0, 1, 0 ) + IF ( [M6-15 Nb autorisations accordées seul] > 0, 1, 0 ) + IF ( [M6-03 Nb actions de comptes génériques] > 0, 1, 0 ) )
+			RETURN IF ( ISCROSSFILTERED ( Evuti ), IF ( _r <> 0, _r ), _r + 0 )
+		formatString: #,0
+		displayFolder: Synthèse
+		lineageTag: 7d4af1dd-2d7a-49a6-b795-a64cc767f0ec
+
+	/// Utilisateurs touchés par au moins une alerte d'habilitation, de séparation des tâches ou de traçabilité.
+	measure 'M6 Nb utilisateurs à surveiller' = COUNTROWS ( FILTER ( FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) ), CALCULATE ( [M6-01 Nb habilités hors fonction] > 0 || [M6-02 Nb cumuls saisie-validation] > 0 || [M6-11 Nb droits incompatibles] > 0 || [M6-16 Nb droits multi-agences] > 0 || [M6-20 Nb droits à retirer] > 0 || [M6-04 Nb actions après départ] > 0 || [M6-18 Nb extournes auto-validées] > 0 || [M6-08 Nb actions sur ses propres comptes] > 0 || [M6-15 Nb autorisations accordées seul] > 0 || [M6-03 Nb actions de comptes génériques] > 0 ) ) ) + 0
+		formatString: #,0
+		displayFolder: Synthèse
+		lineageTag: 1fac8992-bedc-45e5-b353-943f178a1017
+
+	measure 'M6 Nb utilisateurs' = COUNTROWS ( FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) ) ) + 0
+		formatString: #,0
+		displayFolder: Synthèse
+		lineageTag: 1a48496c-71d3-462f-aadb-d2bfbbc013fc
+
+	measure 'M6 Fonction RH' =
+			VAR Users = FILTER ( SUMMARIZE ( Evuti, Evuti[cuti], Evuti[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Evuti[age] IN VALUES ( Agences[cacc] ) ) )
+			VAR Fonc =
+			    ADDCOLUMNS (
+			        Users,
+			        "@f",
+			            VAR u = Evuti[cuti]
+			            VAR f = CALCULATE ( MAX ( ext_rh[fonction_rh] ), REMOVEFILTERS ( ext_rh ), ext_rh[cuti] = u )
+			            RETURN IF ( ISBLANK ( f ), "Générique", f )
+			    )
+			RETURN IF ( HASONEVALUE ( Evuti[cuti] ) && [M6 Nb alertes] > 0, MAXX ( Fonc, [@f] ) )
+		displayFolder: Synthèse
+		lineageTag: 0561ecb0-d7de-45a3-b3c5-5d2b2203e39b
+
+	/// Comptes ayant reçu au moins un ticket d'arrêté sur la période.
+	measure 'M6 Nb comptes arrêtés' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			RETURN CALCULATE ( DISTINCTCOUNT ( Bkdar[ncp] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode ) && Bkdar[annee] * 100 + Bkdar[mois] <= YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode ) ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+		formatString: #,0
+		displayFolder: Synthèse
+		lineageTag: 39297909-0f15-439b-bf8b-c7f816c8a9d1
+
+	/// Agences dont les comptes ont été arrêtés sur la période.
+	measure 'M6 Nb agences arrêtées' =
+			VAR DebutPeriode = IF ( ISFILTERED ( 'Calendrier' ), MIN ( 'Calendrier'[Date] ), DATE ( 1900, 1, 1 ) )
+			VAR FinPeriode = [Date d'étude]
+			RETURN CALCULATE ( DISTINCTCOUNT ( Bkdar[age] ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[annee], Bkdar[mois] ), Bkdar[annee] * 100 + Bkdar[mois] >= YEAR ( DebutPeriode ) * 100 + MONTH ( DebutPeriode ) && Bkdar[annee] * 100 + Bkdar[mois] <= YEAR ( FinPeriode ) * 100 + MONTH ( FinPeriode ) ) ), KEEPFILTERS ( FILTER ( ALL ( Bkdar[age] ), ( NOT ISCROSSFILTERED ( Agences ) || Bkdar[age] IN VALUES ( Agences[cacc] ) ) ) ) ) + 0
+		formatString: #,0
+		displayFolder: Synthèse
+		lineageTag: 7d226904-bd9a-4e58-b7f3-98a974396018
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M6-05 Montant des débits forcés (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M6-05 Montant des débits forcés], 655.957 ), [M6-05 Montant des débits forcés] )
+		displayFolder: Montants (devise)
+		lineageTag: a557218d-0d25-43a7-961d-198ec780ded6
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Montant dans la devise choisie (segment Devise) : FCFA par défaut, euro en option (1 € = 655,957 FCFA).
+	measure 'M6-18 Montant des extournes auto-validées (devise)' = IF ( SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR", DIVIDE ( [M6-18 Montant des extournes auto-validées], 655.957 ), [M6-18 Montant des extournes auto-validées] )
+		displayFolder: Montants (devise)
+		lineageTag: d63ca315-eea0-43df-8b89-377ea5587d15
+
+		formatStringDefinition =
+				VAR x = SELECTEDMEASURE()
+				VAR v = ABS ( x )
+				VAR e = SELECTEDVALUE ( calc_devise[Devise], "FCFA" ) = "EUR"
+				VAR t =
+				    SWITCH ( TRUE (),
+				        v >= 1E9, FORMAT ( v / 1E9, "#,0.00" ) & IF ( e, " Md€", " Md FCFA" ),
+				        v >= 1E6, FORMAT ( v / 1E6, "#,0.00" ) & IF ( e, " M€", " M FCFA" ),
+				        e && v >= 1E3, FORMAT ( v / 1E3, "#,0.0" ) & " K€",
+				        e && v < 100, FORMAT ( v, "#,0.00" ) & " €",
+				        FORMAT ( v, "#,0" ) & IF ( e, " €", " FCFA" ) )
+				RETURN """" & t & """"
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-12 Nb relances manuelles (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-12 Nb relances manuelles] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-12 Nb relances manuelles], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: f9634a80-30eb-493a-af9e-97e39a1fa3d6
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-12 Nb relances manuelles (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-12 Nb relances manuelles] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-12 Nb relances manuelles], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 460d50fc-10cd-4bd1-96d5-fd329adcf3c5
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-12 Nb relances manuelles (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-12 Nb relances manuelles] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-12 Nb relances manuelles], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 20e65369-130f-4ccd-995f-0d6db2c144a5
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-03 Nb actions de comptes génériques (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-03 Nb actions de comptes génériques] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-03 Nb actions de comptes génériques], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 6854b9b0-19f6-4515-8eba-c472623c9225
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-03 Nb actions de comptes génériques (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-03 Nb actions de comptes génériques] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-03 Nb actions de comptes génériques], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 3e323ad2-7c40-48ea-b8b1-81565e01bdb6
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-03 Nb actions de comptes génériques (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-03 Nb actions de comptes génériques] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-03 Nb actions de comptes génériques], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 8fe88619-52d7-45c8-8059-aa8b722e8588
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-04 Nb actions après départ (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-04 Nb actions après départ] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-04 Nb actions après départ], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 7e07c09e-f32c-4eee-9ea7-68108fd26986
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-04 Nb actions après départ (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-04 Nb actions après départ] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-04 Nb actions après départ], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 572e2af5-ef7a-4792-942e-066d837fbb4e
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-04 Nb actions après départ (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-04 Nb actions après départ] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-04 Nb actions après départ], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 0a964475-ea01-4f96-8e7b-832f0980e9b3
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-04 Nb partis encore actifs (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-04 Nb partis encore actifs] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-04 Nb partis encore actifs], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: c4a0c764-3f53-4a9b-a8f2-d137fdf6b5b7
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-04 Nb partis encore actifs (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-04 Nb partis encore actifs] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-04 Nb partis encore actifs], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: cbffef89-a07c-4dd4-b2af-b5d4f8859d3f
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-04 Nb partis encore actifs (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-04 Nb partis encore actifs] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-04 Nb partis encore actifs], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 2a973a80-447e-4925-9f8b-3674cb250d3c
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-07 Nb modifications hors heures (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-07 Nb modifications hors heures] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-07 Nb modifications hors heures], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 90645120-c6ea-4409-8d1a-9c4af2712428
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-07 Nb modifications hors heures (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-07 Nb modifications hors heures] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-07 Nb modifications hors heures], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: a3d4ba56-fa06-429f-9bba-d7efd3946688
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-07 Nb modifications hors heures (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-07 Nb modifications hors heures] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-07 Nb modifications hors heures], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 40f9665a-f371-4764-8a1d-68fd6f0d7c29
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-14 Nb modifications sans trace (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-14 Nb modifications sans trace] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-14 Nb modifications sans trace], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: fc7264de-ee30-4599-a2e9-8fc7b13957fa
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-14 Nb modifications sans trace (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-14 Nb modifications sans trace] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-14 Nb modifications sans trace], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: a323cf2d-aebe-4903-8756-27afc2705e62
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-14 Nb modifications sans trace (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-14 Nb modifications sans trace] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-14 Nb modifications sans trace], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 30224f06-922c-4176-a75c-3b23e2ecb0bb
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-17 Pic d''activité d''un agent (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-17 Pic d'activité d'un agent] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-17 Pic d'activité d'un agent], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 3692ff44-e8b2-4a35-9eb8-f936cc31bc49
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-17 Pic d''activité d''un agent (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-17 Pic d'activité d'un agent] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-17 Pic d'activité d'un agent], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 69741de3-3fc2-4d6c-b870-a9422cfa95dd
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-17 Pic d''activité d''un agent (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-17 Pic d'activité d'un agent] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-17 Pic d'activité d'un agent], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 29365d2a-73c9-4fa8-9c9a-43c85720acf9
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-05 Nb débits forcés (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-05 Nb débits forcés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-05 Nb débits forcés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: d66c25e7-492c-467d-8d36-d99017db702b
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-05 Nb débits forcés (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-05 Nb débits forcés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-05 Nb débits forcés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 7f20e6b1-3cd6-4dbf-9805-dbc9edac8a32
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-05 Nb débits forcés (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-05 Nb débits forcés] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-05 Nb débits forcés], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: f55c90da-4606-46f7-b799-7d97623a3f21
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-06 Forçages du 1er valideur (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-06 Forçages du 1er valideur] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-06 Forçages du 1er valideur], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: ca891504-d81b-4478-93e7-53171d6c3b20
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-06 Forçages du 1er valideur (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-06 Forçages du 1er valideur] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-06 Forçages du 1er valideur], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: ba9ec052-e8e5-4359-8ead-feec175d143d
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-06 Forçages du 1er valideur (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-06 Forçages du 1er valideur] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-06 Forçages du 1er valideur], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 5b5da504-0ebd-48bc-afbe-93bbe8f44112
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-18 Nb extournes auto-validées (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-18 Nb extournes auto-validées] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-18 Nb extournes auto-validées], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 90f4736f-8664-4305-821b-ca79bb09ac64
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-18 Nb extournes auto-validées (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-18 Nb extournes auto-validées] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-18 Nb extournes auto-validées], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: b9e9dc21-0cde-4257-b5ca-c3e4ce6985ab
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-18 Nb extournes auto-validées (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-18 Nb extournes auto-validées] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-18 Nb extournes auto-validées], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 78dc0562-529c-4651-8c8a-36cb7f138c32
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-08 Nb actions sur ses propres comptes (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-08 Nb actions sur ses propres comptes] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-08 Nb actions sur ses propres comptes], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 8249edd0-4742-451a-a60d-236fe0f86670
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-08 Nb actions sur ses propres comptes (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-08 Nb actions sur ses propres comptes] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-08 Nb actions sur ses propres comptes], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: dc99190a-bf74-4e47-b592-df477f62d151
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-08 Nb actions sur ses propres comptes (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-08 Nb actions sur ses propres comptes] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-08 Nb actions sur ses propres comptes], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 2b8f7867-7bc4-49c2-b3dc-bec0aeb1e2c0
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-15 Nb autorisations accordées seul (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-15 Nb autorisations accordées seul] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-15 Nb autorisations accordées seul], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 9b6b42b6-cfb7-47ea-9d29-2890c1fceccf
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-15 Nb autorisations accordées seul (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-15 Nb autorisations accordées seul] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-15 Nb autorisations accordées seul], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 5196ac1c-9f4d-4014-85da-a751af53b0bf
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-15 Nb autorisations accordées seul (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-15 Nb autorisations accordées seul] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-15 Nb autorisations accordées seul], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 7318d028-4075-4a26-aab0-eaffe6ef1a5c
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-10 Nb modifications sensibles (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-10 Nb modifications sensibles] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-10 Nb modifications sensibles], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 5074e391-75bd-4592-9592-bea22238b843
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-10 Nb modifications sensibles (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-10 Nb modifications sensibles] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-10 Nb modifications sensibles], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 089e5170-de9c-4c07-92d8-a7a3cf39ed49
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-10 Nb modifications sensibles (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-10 Nb modifications sensibles] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-10 Nb modifications sensibles], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 234bee26-0075-4978-a245-7504b7a76aef
+
+	/// Valideurs dont le droit dans le système leur a permis d'accorder des autorisations au-delà de leur délégation écrite (Bkgeslim).
+	measure 'M6-13 Nb valideurs au-delà de leur délégation' = [M1-09 Nb valideurs hors délégation] + 0
+		formatString: #,0
+		displayFolder: Contrôles complémentaires
+		lineageTag: ec2a1dc6-f2c0-47a3-89db-581ec17b5dbd
+
+	/// Autorisations validées au-delà de la délégation écrite du valideur.
+	measure 'M6-13 Nb validations au-delà de la délégation' = [M1-09 Nb autorisations hors délégation] + 0
+		formatString: #,0
+		displayFolder: Contrôles complémentaires
+		lineageTag: 68b4c75f-2602-4646-a8b6-28c6b2f79235
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-13 Nb valideurs au-delà de leur délégation (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-13 Nb valideurs au-delà de leur délégation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-13 Nb valideurs au-delà de leur délégation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: 6dd2b8e1-93ac-4150-97dd-2242ade5f0da
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-13 Nb valideurs au-delà de leur délégation (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-13 Nb valideurs au-delà de leur délégation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-13 Nb valideurs au-delà de leur délégation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 2b2ceba7-fe77-4474-a70c-554ad5ca722c
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-13 Nb valideurs au-delà de leur délégation (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-13 Nb valideurs au-delà de leur délégation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-13 Nb valideurs au-delà de leur délégation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: bfb98ee5-3624-4046-86f4-ff38a4524f86
+
+	/// Variation par rapport à la même période de l'exercice précédent (▲ hausse, ▼ baisse).
+	measure 'M6-13 Nb validations au-delà de la délégation (vs N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-13 Nb validations au-delà de la délégation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-13 Nb validations au-delà de la délégation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Choisi, "Choisir un exercice",
+			        NOT Valide, "Pas d'exercice précédent",
+			        Ecart = 0, "= stable vs N-1",
+			        Prev = 0, VAR _z = 0 RETURN "▲ +" & FORMAT ( Cur, "#,0" ) & " vs N-1",
+			        IF ( Ecart > 0, "▲ ", "▼ " ) & IF ( ABS ( Prev ) < 10, IF ( Ecart > 0, "+", "−" ) & FORMAT ( ABS ( Ecart ), "#,0" ), FORMAT ( ABS ( DIVIDE ( Ecart, Prev ) ), "0.0 %" ) ) & " vs N-1" )
+		displayFolder: Variations
+		lineageTag: e6b55aba-cf5a-4aee-8177-4f7c418ff222
+
+	/// Couleur de la variation : orange si le risque augmente, bleu s'il baisse, gris sinon.
+	measure 'M6-13 Nb validations au-delà de la délégation (couleur N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-13 Nb validations au-delà de la délégation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-13 Nb validations au-delà de la délégation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			RETURN
+			    SWITCH ( TRUE (),
+			        NOT Valide || Ecart = 0, "#475467",
+			        ( Ecart > 0 ) = TRUE (), "#C2410C",
+			        "#1D6FD1" )
+		displayFolder: Variations
+		lineageTag: 29db94cf-802f-4ad4-b83a-74b7ce5a327a
+
+	/// Rappel de la valeur à la même période de l'exercice précédent (info-bulle).
+	measure 'M6-13 Nb validations au-delà de la délégation (rappel N-1)' =
+			VAR Mn = MIN ( 'Calendrier'[Date] )
+			VAR Mx = MAX ( 'Calendrier'[Date] )
+			VAR Prem = CALCULATE ( MIN ( Bksld[dco] ), REMOVEFILTERS () )
+			VAR Choisi = ISFILTERED ( 'Calendrier' )
+			VAR Valide = Choisi && EDATE ( Mn, -12 ) >= Prem
+			VAR Cur = [M6-13 Nb validations au-delà de la délégation] + 0
+			VAR Prev = IF ( Valide, CALCULATE ( [M6-13 Nb validations au-delà de la délégation], REMOVEFILTERS ( 'Calendrier' ), DATESBETWEEN ( 'Calendrier'[Date], EDATE ( Mn, -12 ), EDATE ( Mx, -12 ) ) ) + 0 )
+			VAR Ecart = Cur - Prev
+			VAR _f = FORMAT ( Prev, "#,0" )
+			RETURN IF ( Valide, "Même période N-1 : " & _f, "Même période N-1 : —" )
+		displayFolder: Info-bulles
+		lineageTag: 589e7970-34ce-48ee-a3b3-572e5549d0f4
+
+	column 'Colonne technique'
+		isHidden
+		lineageTag: 0c57478a-b2a6-59e1-8db8-0abe4889c451
+		isNameInferred
+		sourceColumn: [Colonne technique]
+
+	partition 'Mesures Act6' = calculated
+		mode: import
+		source = ROW ( "Colonne technique", BLANK () )
+

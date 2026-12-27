@@ -1,0 +1,275 @@
+table Bkcom
+	lineageTag: 149a16b6-f05e-4ebe-a2b7-0b9f4ff056e0
+
+	column age
+		dataType: string
+		lineageTag: 2b62ba96-bcff-45b4-ae6c-76937450b7a6
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column dev
+		dataType: string
+		lineageTag: d96767b1-174e-48bf-b079-95e952e97c35
+		summarizeBy: none
+		sourceColumn: dev
+
+		annotation SummarizationSetBy = Automatic
+
+	column ncp
+		dataType: string
+		lineageTag: 874f654d-7284-414d-894a-a2fe6ba00470
+		summarizeBy: none
+		sourceColumn: ncp
+
+		annotation SummarizationSetBy = Automatic
+
+	column suf
+		dataType: string
+		lineageTag: 460e2c8e-cfd1-498e-85dd-3a6949c30faa
+		summarizeBy: none
+		sourceColumn: suf
+
+		annotation SummarizationSetBy = Automatic
+
+	column cli
+		dataType: string
+		lineageTag: b1b58dcf-b858-474f-8d61-ec558ccb75ea
+		summarizeBy: none
+		sourceColumn: cli
+
+		annotation SummarizationSetBy = Automatic
+
+	column cha
+		dataType: string
+		lineageTag: 7b9ccc47-7e49-4f4d-87f5-45ddb3dbcd63
+		summarizeBy: none
+		sourceColumn: cha
+
+		annotation SummarizationSetBy = Automatic
+
+	column typ
+		dataType: string
+		lineageTag: 1044783a-6b7e-4598-a5c2-78d7cc23a951
+		summarizeBy: none
+		sourceColumn: typ
+
+		annotation SummarizationSetBy = Automatic
+
+	column arr
+		dataType: string
+		lineageTag: d5a73b07-0066-4645-8da9-e6a90220b012
+		summarizeBy: none
+		sourceColumn: arr
+
+		annotation SummarizationSetBy = Automatic
+
+	column parrd
+		dataType: string
+		lineageTag: a6aaee40-9d01-47fd-8544-809630d0f9ca
+		summarizeBy: none
+		sourceColumn: parrd
+
+		annotation SummarizationSetBy = Automatic
+
+	column parrc
+		dataType: string
+		lineageTag: 9007d08b-2bed-4d1c-a120-ddd6adfa468b
+		summarizeBy: none
+		sourceColumn: parrc
+
+		annotation SummarizationSetBy = Automatic
+
+	column cfe
+		dataType: string
+		lineageTag: 39b569ea-1973-47df-8e44-d77ce5dd3554
+		summarizeBy: none
+		sourceColumn: cfe
+
+		annotation SummarizationSetBy = Automatic
+
+	column dfe
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 791f7954-6d25-42af-9b28-6a78e22ba854
+		summarizeBy: none
+		sourceColumn: dfe
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column motclo
+		dataType: string
+		lineageTag: 176a4f5e-48ef-4640-85c1-53b46bf77073
+		summarizeBy: none
+		sourceColumn: motclo
+
+		annotation SummarizationSetBy = Automatic
+
+	column tax
+		dataType: string
+		lineageTag: 8ea2472f-2179-4a9e-b95f-293825941a94
+		summarizeBy: none
+		sourceColumn: tax
+
+		annotation SummarizationSetBy = Automatic
+
+	column dou
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4ac58c62-7946-4673-8f16-94393c40a35c
+		summarizeBy: none
+		sourceColumn: dou
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column sde
+		dataType: double
+		lineageTag: 31d8e85c-e334-4514-a93a-c82018fd3f65
+		summarizeBy: sum
+		sourceColumn: sde
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sva
+		dataType: double
+		lineageTag: 4e958acb-365f-4c31-857b-7221b0a3e3db
+		summarizeBy: sum
+		sourceColumn: sva
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dodb
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: be923ede-b94b-45b4-aeda-2fddf3146e59
+		summarizeBy: none
+		sourceColumn: dodb
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column daut
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 47c39dd3-1bdc-45a8-83c8-259e80ad2a36
+		summarizeBy: none
+		sourceColumn: daut
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ddc
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 103b2447-d497-47f4-b24f-9efd4d3a089d
+		summarizeBy: none
+		sourceColumn: ddc
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fus_ncp
+		dataType: string
+		lineageTag: d3cab64b-17d4-4c4f-be93-6c49d0a4c2aa
+		summarizeBy: none
+		sourceColumn: fus_ncp
+
+		annotation SummarizationSetBy = Automatic
+
+	column sbi
+		dataType: string
+		lineageTag: ae70ee51-065a-4282-84dc-da38b71160bd
+		summarizeBy: none
+		sourceColumn: sbi
+
+		annotation SummarizationSetBy = Automatic
+
+	column cpro
+		dataType: string
+		lineageTag: 638f3512-1be0-4adf-b75c-ba93ff812704
+		summarizeBy: none
+		sourceColumn: cpro
+
+		annotation SummarizationSetBy = Automatic
+
+	column cpack
+		dataType: string
+		lineageTag: c4021243-5610-4904-be59-bcc19a9560fe
+		summarizeBy: none
+		sourceColumn: cpack
+
+		annotation SummarizationSetBy = Automatic
+
+	column ech
+		dataType: string
+		lineageTag: 4bb95fff-5204-424a-b658-e93f229863ee
+		summarizeBy: none
+		sourceColumn: ech
+
+		annotation SummarizationSetBy = Automatic
+
+	column ddm
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b344790d-0127-444f-bd78-00b84bc809e4
+		summarizeBy: none
+		sourceColumn: ddm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ctx
+		dataType: string
+		lineageTag: 88e47eee-ff2d-4932-8117-616363bf31d1
+		summarizeBy: none
+		sourceColumn: ctx
+
+		annotation SummarizationSetBy = Automatic
+
+	column utic
+		dataType: string
+		lineageTag: 9ba71079-d6a3-4e76-81ad-b60414708474
+		summarizeBy: none
+		sourceColumn: utic
+
+		annotation SummarizationSetBy = Automatic
+
+	column utife
+		dataType: string
+		lineageTag: 68160c37-28c6-4d84-9103-87a80a2cf5de
+		summarizeBy: none
+		sourceColumn: utife
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cle_Compte = Bkcom[age] & "-" & Bkcom[dev] & "-" & Bkcom[ncp] & "-" & Bkcom[suf]
+		dataType: string
+		isHidden
+		lineageTag: 8cf5a748-abee-4c3c-9508-e5c924a92903
+
+	partition Bkcom = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkcom"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

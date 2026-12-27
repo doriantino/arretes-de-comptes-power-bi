@@ -1,0 +1,115 @@
+table Bkcond
+	lineageTag: cc70ccb9-9ded-4ccd-927b-5c56a4a3e4fe
+
+	column age
+		dataType: string
+		lineageTag: c9478e5e-33af-467a-8566-fa1930613412
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column ope
+		dataType: string
+		lineageTag: 9fdd5de5-08e7-4a01-9823-e58c18c4538e
+		summarizeBy: none
+		sourceColumn: ope
+
+		annotation SummarizationSetBy = Automatic
+
+	column dev
+		dataType: string
+		lineageTag: fe9f9ff1-9e2b-462e-b115-139f504e34d5
+		summarizeBy: none
+		sourceColumn: dev
+
+		annotation SummarizationSetBy = Automatic
+
+	column ban
+		dataType: string
+		lineageTag: fcb9b6ea-fafd-4636-9103-9bd0f032bef1
+		summarizeBy: none
+		sourceColumn: ban
+
+		annotation SummarizationSetBy = Automatic
+
+	column nat
+		dataType: string
+		lineageTag: bd099ad3-59b1-48c8-9a30-3ef38ad83f29
+		summarizeBy: none
+		sourceColumn: nat
+
+		annotation SummarizationSetBy = Automatic
+
+	column val
+		dataType: double
+		lineageTag: 445c60c2-77fe-4058-968e-0072fdd8cbdd
+		summarizeBy: sum
+		sourceColumn: val
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dou
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1e127d01-e336-4497-a4b3-8488255c4279
+		summarizeBy: none
+		sourceColumn: dou
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dmo
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 08ddfb3a-204a-4db0-9928-ade9565f448c
+		summarizeBy: none
+		sourceColumn: dmo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cuti
+		dataType: string
+		lineageTag: d6b56f12-51b8-4b64-b7fc-c20c9d93b44f
+		summarizeBy: none
+		sourceColumn: cuti
+
+		annotation SummarizationSetBy = Automatic
+
+	column dref
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c84d9582-626d-4cb9-840b-9be9e9b9fdd4
+		summarizeBy: none
+		sourceColumn: dref
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cleuni
+		dataType: string
+		lineageTag: 830265d7-f75c-4d4a-a3fc-b1b741241a2c
+		summarizeBy: none
+		sourceColumn: cleuni
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Bkcond = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkcond"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,45 @@
+table Bktxb
+	lineageTag: 04d7d628-21a9-41aa-87d4-dd0b6c09903a
+
+	column cod
+		dataType: string
+		lineageTag: c324a553-514f-4fcb-909c-cb0d492aea04
+		summarizeBy: none
+		sourceColumn: cod
+
+		annotation SummarizationSetBy = Automatic
+
+	column dat
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6cd96627-f48e-4046-999e-07fdd4f20599
+		summarizeBy: none
+		sourceColumn: dat
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column tau
+		dataType: double
+		lineageTag: c72a93df-e667-4aeb-ade6-ef28d644fdfe
+		summarizeBy: sum
+		sourceColumn: tau
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Bktxb = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bktxb"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

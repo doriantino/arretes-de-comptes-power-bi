@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Arretes_de_comptes_PBIP"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "70b7baf7-13c1-476e-aa6d-43b26b2bfdaa"
+  }
+}

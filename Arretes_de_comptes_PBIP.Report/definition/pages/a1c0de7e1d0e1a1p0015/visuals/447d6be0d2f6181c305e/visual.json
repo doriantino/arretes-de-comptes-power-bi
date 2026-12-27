@@ -1,0 +1,76 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "447d6be0d2f6181c305e",
+  "position": {
+    "x": 0,
+    "y": 0,
+    "z": 1,
+    "height": 104,
+    "width": 900,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "ACTE 5 · DU CALCUL AU GRAND LIVRE · CRÉANCES EN SOUFFRANCE ET EXTOURNES",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#FFB600",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Agios douteux réservés, extournes justifiées ?",
+                    "textStyle": {
+                      "fontSize": "20pt",
+                      "color": "#FFFFFF",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Les agios d'une créance en souffrance ou au contentieux doivent être réservés, pas portés en produits. Les extournes rendent des agios au client : chacune est une décision qui doit être tracée.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#D9D9D9"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,95 @@
+table Bkfusd
+	lineageTag: 00cae68b-cb33-4bee-b44c-9e982acc344f
+
+	column agem
+		dataType: string
+		lineageTag: 3f82b22c-f7f3-46c1-b4cd-e3187782cfb5
+		summarizeBy: none
+		sourceColumn: agem
+
+		annotation SummarizationSetBy = Automatic
+
+	column lien
+		dataType: string
+		lineageTag: 5cc3a9e7-70f7-4b5c-9c01-96c1b7fa29d6
+		summarizeBy: none
+		sourceColumn: lien
+
+		annotation SummarizationSetBy = Automatic
+
+	column nord
+		dataType: int64
+		formatString: 0
+		lineageTag: 7fed70e9-da36-4025-9727-fed4c70c2d81
+		summarizeBy: sum
+		sourceColumn: nord
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: string
+		lineageTag: 536f6d4a-a5e5-4997-892c-9c8b550c8338
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column dev
+		dataType: string
+		lineageTag: a2edc406-2876-4e81-8708-01749e902148
+		summarizeBy: none
+		sourceColumn: dev
+
+		annotation SummarizationSetBy = Automatic
+
+	column ncp
+		dataType: string
+		lineageTag: c6086029-725f-4127-82e6-27c09f6d09da
+		summarizeBy: none
+		sourceColumn: ncp
+
+		annotation SummarizationSetBy = Automatic
+
+	column suf
+		dataType: string
+		lineageTag: b8b4c60a-212d-4b69-9097-d52c88023bbb
+		summarizeBy: none
+		sourceColumn: suf
+
+		annotation SummarizationSetBy = Automatic
+
+	column dat1
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: db1dea47-de8a-4c3c-aa9f-f5eb718a87b1
+		summarizeBy: none
+		sourceColumn: dat1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dat2
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5e059723-7207-49ea-9237-fc3638bd5faf
+		summarizeBy: none
+		sourceColumn: dat2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Bkfusd = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkfusd"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

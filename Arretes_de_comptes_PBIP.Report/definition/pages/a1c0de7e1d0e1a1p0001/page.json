@@ -1,0 +1,63 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "a1c0de7e1d0e1a1p0001",
+  "displayName": "1.1 Découverts et autorisations",
+  "displayOption": "FitToWidth",
+  "height": 2105,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F7'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F7'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "a7dcfa15469be5baaf65",
+      "target": "fbb4c8fb9065bf7061ed",
+      "type": "NoFilter"
+    },
+    {
+      "source": "908df0cec07c8d88e606",
+      "target": "fbb4c8fb9065bf7061ed",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		fastCombine
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["P_Dossier_Donnees","Ref_Dictionnaire","fn_Appliquer_Types_Dictionnaire","fn_Importer_Table","Bkaco","Bkacod","Bkacoc","Bkautc","Bkchap","bkcli","Bkcom","Bkcond","Bkdar","Bkdarb","Bkeve","Bkfus","Bkfusd","Bkgeslim","Bkhcond","Bkhiccp","bkhis","Bknom","Bkope","Bkprocli","Bksld","Bktxb","Bktxbe","Evaut","Evprg","Evuti","ext_balance","ext_decision","ext_param","ext_revue_hab","ext_rh","ext_traitement"]
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table Bkaco
+ref table Bkacod
+ref table Bkacoc
+ref table Bkautc
+ref table Bkchap
+ref table bkcli
+ref table Bkcom
+ref table Bkcond
+ref table Bkdar
+ref table Bkdarb
+ref table Bkeve
+ref table Bkfus
+ref table Bkfusd
+ref table Bkgeslim
+ref table Bkhcond
+ref table Bkhiccp
+ref table bkhis
+ref table Bknom
+ref table Bkope
+ref table Bkprocli
+ref table Bksld
+ref table Bktxb
+ref table Bktxbe
+ref table Evaut
+ref table Evprg
+ref table Evuti
+ref table ext_balance
+ref table ext_decision
+ref table ext_param
+ref table ext_revue_hab
+ref table ext_rh
+ref table ext_traitement
+ref table Calendrier
+ref table 'Mesures Act1'
+ref table 'Tranches anciennete'
+ref table Agences
+ref table 'Bksld fin de mois'
+ref table 'Mesures Act2'
+ref table 'Mesures Act3'
+ref table 'Mesures Act4'
+ref table 'Mesures Act5'
+ref table 'Mesures Act6'
+ref table calc_periodes_tickets
+ref table calc_mouvements_valeur
+ref table calc_echelle
+ref table calc_recalcul_ticket
+ref table calc_ecart_solde_valeur
+ref table calc_devise
+
+ref cultureInfo fr-FR
+

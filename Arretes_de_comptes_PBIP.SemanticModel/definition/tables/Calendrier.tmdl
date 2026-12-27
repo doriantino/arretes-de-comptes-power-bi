@@ -1,0 +1,166 @@
+/// Calendrier du 01/12/2023 au 30/11/2026, en années civiles : N = 2026 (janvier à novembre), N-1 = 2025, N-2 = 2024, N-3 = décembre 2023 ; « vs N-1 » compare janvier – novembre 2026 à janvier – novembre 2025. Fériés du Cameroun (dates islamiques à confirmer par décret).
+table Calendrier
+	lineageTag: 1f61ee16-bfd0-4d1e-b57b-a51c82907a74
+	dataCategory: Time
+
+	column Date
+		isUnique
+		formatString: dd/mm/yyyy
+		lineageTag: c0b25d64-0f4b-4afd-aa6e-925633e72387
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Annee
+		lineageTag: 98a967db-0fe8-4f6f-8048-392c9d66e786
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Annee]
+
+	column NumMois
+		isHidden
+		lineageTag: 8cc50b2e-8299-4b07-98d3-d5e16e5465da
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [NumMois]
+
+	column Mois
+		lineageTag: 08f8a082-e6f9-4869-92a8-d61c8a7bfdfa
+		isNameInferred
+		sourceColumn: [Mois]
+		sortByColumn: NumMois
+
+	column AnneeMois
+		lineageTag: b66b66ec-b6bb-4e85-b845-95c6e6e48aab
+		isNameInferred
+		sourceColumn: [AnneeMois]
+
+	column RangMois
+		isHidden
+		lineageTag: ae2e6bc5-bc51-4fc4-aa59-e1f67e488ba4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [RangMois]
+
+	column Trimestre
+		lineageTag: 606f9383-328f-408d-ae0c-2f0b20a8f8ce
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+	column NumJourSemaine
+		isHidden
+		lineageTag: a8d2ad14-e68f-4ac3-85bc-61779b3b8a6e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [NumJourSemaine]
+
+	column Jour
+		lineageTag: 9c3c62d5-d558-4696-98c7-718d101bd367
+		isNameInferred
+		sourceColumn: [Jour]
+		sortByColumn: NumJourSemaine
+
+	column WeekEnd
+		lineageTag: 3de22e41-cc79-4365-bd60-df248708b4f6
+		isNameInferred
+		sourceColumn: [WeekEnd]
+
+	column Ferie
+		lineageTag: a22e104e-3a6f-4588-a094-2506ed2bc217
+		isNameInferred
+		sourceColumn: [Ferie]
+
+	column TypeFerie
+		lineageTag: d05b0380-0bea-46b8-bee1-613d14d25f73
+		isNameInferred
+		sourceColumn: [TypeFerie]
+
+	column FinDeMois
+		lineageTag: 83194b06-7f66-4905-a803-40074198faab
+		isNameInferred
+		sourceColumn: [FinDeMois]
+
+	column Periode
+		lineageTag: 21e8aa9d-72d2-4a64-883e-4b95b052a82d
+		isNameInferred
+		sourceColumn: [Periode]
+
+	column EstFerie
+		lineageTag: b6711732-1041-4937-8a9c-f69d7b27e583
+		isNameInferred
+		sourceColumn: [EstFerie]
+
+	column JourOuvre
+		lineageTag: 232bed1e-b01b-4129-a9bc-09eaa4f0485e
+		isNameInferred
+		sourceColumn: [JourOuvre]
+
+	column MoisAnnee
+		lineageTag: 49394aad-4b88-433d-a85e-2a96b4b98691
+		isNameInferred
+		sourceColumn: [MoisAnnee]
+		sortByColumn: RangMois
+
+	column DernierJourOuvreMois
+		lineageTag: eabb5927-1e0b-4bf1-abfe-d5573cad182a
+		isNameInferred
+		sourceColumn: [DernierJourOuvreMois]
+
+	column Semestre
+		lineageTag: d9862536-b79b-4986-9dcd-e6986c4acd0a
+		isNameInferred
+		sourceColumn: [Semestre]
+
+	column AnneeTrimestre
+		lineageTag: e33ea37d-0fd9-484d-87c5-5db5049d0bad
+		isNameInferred
+		sourceColumn: [AnneeTrimestre]
+
+	column AnneeSemestre
+		lineageTag: 1753cf8a-c4d3-4898-95ef-c115fb4d5f93
+		isNameInferred
+		sourceColumn: [AnneeSemestre]
+
+	column Exercice
+		lineageTag: 05c64b4f-9dd4-4b5f-a12f-4d30b0a775f2
+		isNameInferred
+		sourceColumn: [Exercice]
+
+	partition Calendrier = calculated
+		mode: import
+		source = ```
+				
+				VAR Feries = DATATABLE("DateF", DATETIME, "Libelle", STRING, "TypeF", STRING, {
+				 {"2023-12-25","Noël","Fixe"},{"2024-01-01","Nouvel an","Fixe"},{"2024-02-11","Fête de la Jeunesse","Fixe"},
+				 {"2024-03-29","Vendredi saint","Mobile"},{"2024-04-10","Djouldé Soumé (fin du Ramadan)","Mobile"},{"2024-05-01","Fête du Travail","Fixe"},
+				 {"2024-05-09","Ascension","Mobile"},{"2024-05-20","Fête nationale","Fixe"},{"2024-06-17","Tabaski (Aïd el-Kébir)","Mobile"},
+				 {"2024-08-15","Assomption","Fixe"},
+				 {"2024-12-25","Noël","Fixe"},{"2025-01-01","Nouvel an","Fixe"},{"2025-02-11","Fête de la Jeunesse","Fixe"},
+				 {"2025-03-31","Djouldé Soumé (fin du Ramadan)","Mobile"},{"2025-04-18","Vendredi saint","Mobile"},{"2025-05-01","Fête du Travail","Fixe"},
+				 {"2025-05-20","Fête nationale","Fixe"},{"2025-05-29","Ascension","Mobile"},{"2025-06-06","Tabaski (Aïd el-Kébir)","Mobile"},
+				 {"2025-08-15","Assomption","Fixe"},{"2025-12-25","Noël","Fixe"},{"2026-01-01","Nouvel an","Fixe"},
+				 {"2026-02-11","Fête de la Jeunesse","Fixe"},{"2026-03-20","Djouldé Soumé (fin du Ramadan)","Mobile"},{"2026-04-03","Vendredi saint","Mobile"},
+				 {"2026-05-01","Fête du Travail","Fixe"},{"2026-05-14","Ascension","Mobile"},{"2026-05-20","Fête nationale","Fixe"},
+				 {"2026-05-27","Tabaski (Aïd el-Kébir)","Mobile"},{"2026-08-15","Assomption","Fixe"}})
+				VAR T1 = ADDCOLUMNS(CALENDAR(DATE(2023,12,1), DATE(2026,11,30)),
+				 "Annee", YEAR([Date]), "NumMois", MONTH([Date]),
+				 "Mois", SWITCH(MONTH([Date]),1,"janv.",2,"févr.",3,"mars",4,"avr.",5,"mai",6,"juin",7,"juil.",8,"août",9,"sept.",10,"oct.",11,"nov.","déc."),
+				 "AnneeMois", FORMAT([Date], "yyyy-mm"),
+				 "RangMois", (YEAR([Date]) - 2023) * 12 + MONTH([Date]) - 11,
+				 "Trimestre", "T" & QUARTER([Date]),
+				 "Semestre", IF(MONTH([Date]) <= 6, "S1", "S2"),
+				 "AnneeTrimestre", YEAR([Date]) & "-T" & QUARTER([Date]),
+				 "AnneeSemestre", YEAR([Date]) & "-S" & IF(MONTH([Date]) <= 6, 1, 2),
+				 "NumJourSemaine", WEEKDAY([Date], 2),
+				 "Jour", SWITCH(WEEKDAY([Date], 2),1,"lundi",2,"mardi",3,"mercredi",4,"jeudi",5,"vendredi",6,"samedi","dimanche"),
+				 "WeekEnd", WEEKDAY([Date], 2) >= 6,
+				 "Ferie", VAR d = [Date] RETURN MAXX(FILTER(Feries, [DateF] = d), [Libelle]),
+				 "TypeFerie", VAR d = [Date] RETURN MAXX(FILTER(Feries, [DateF] = d), [TypeF]),
+				 "FinDeMois", [Date] = EOMONTH([Date], 0),
+				 "Periode", SWITCH(YEAR([Date]), 2026, "N", 2025, "N-1", 2024, "N-2", "N-3"),
+				 "Exercice", FORMAT(YEAR([Date]), "0"))
+				VAR T2 = ADDCOLUMNS(T1, "EstFerie", NOT ISBLANK([Ferie]), "JourOuvre", NOT [WeekEnd] && ISBLANK([Ferie]))
+				RETURN ADDCOLUMNS(T2, "MoisAnnee", [Mois] & " " & [Annee],
+				 "DernierJourOuvreMois", VAR m = [AnneeMois] RETURN [Date] = MAXX(FILTER(T2, [AnneeMois] = m && [JourOuvre]), [Date]))
+				
+				```
+

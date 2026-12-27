@@ -1,0 +1,43 @@
+table Bkprocli
+	lineageTag: 1f2465b3-80ce-46aa-b6f2-9a7da352a3c9
+
+	column cli
+		dataType: string
+		lineageTag: 1a730e53-1618-44b8-97ef-ff7607fe7195
+		summarizeBy: none
+		sourceColumn: cli
+
+		annotation SummarizationSetBy = Automatic
+
+	column pro
+		dataType: string
+		lineageTag: 0d5f8d40-832f-4153-b55c-27942e4dd67b
+		summarizeBy: none
+		sourceColumn: pro
+
+		annotation SummarizationSetBy = Automatic
+
+	column dpro
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 83626f06-22b0-4323-8e45-3cbb3851825c
+		summarizeBy: none
+		sourceColumn: dpro
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Bkprocli = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkprocli"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

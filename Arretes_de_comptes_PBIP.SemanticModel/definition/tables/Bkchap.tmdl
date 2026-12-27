@@ -1,0 +1,32 @@
+table Bkchap
+	lineageTag: 4c4f07eb-186a-4a57-bab5-0c8794604138
+
+	column cha
+		dataType: string
+		lineageTag: 0e92c102-8087-4118-92b9-de7e4e56fbc0
+		summarizeBy: none
+		sourceColumn: cha
+
+		annotation SummarizationSetBy = Automatic
+
+	column lib
+		dataType: string
+		lineageTag: 47709d6d-4b62-415d-8850-76da0a03e15c
+		summarizeBy: none
+		sourceColumn: lib
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Bkchap = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkchap"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

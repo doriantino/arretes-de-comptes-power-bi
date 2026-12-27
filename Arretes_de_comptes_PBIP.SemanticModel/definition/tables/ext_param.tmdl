@@ -1,0 +1,51 @@
+/// Source externe à Amplitude : paramètres réglementaires et conditions générales (base de jours, TVA, retenue, usure). Table hors dictionnaire Amplitude, fournie à côté des extractions.
+table ext_param
+	lineageTag: b5a8cc77-6e89-4993-bd10-ba941c3f1ae0
+
+	column code
+		dataType: string
+		lineageTag: 846bfbda-473a-4cee-9098-7e2d04b17638
+		summarizeBy: none
+		sourceColumn: code
+
+		annotation SummarizationSetBy = Automatic
+
+	column valeur_num
+		dataType: double
+		lineageTag: 1212b4c8-365e-462d-829f-eaa45bc3ff31
+		summarizeBy: sum
+		sourceColumn: valeur_num
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valeur_txt
+		dataType: string
+		lineageTag: f408a8e9-d559-44db-b3e3-8282edcb21f6
+		summarizeBy: none
+		sourceColumn: valeur_txt
+
+		annotation SummarizationSetBy = Automatic
+
+	column libelle
+		dataType: string
+		lineageTag: 45f5eb4b-8927-415c-b986-8464017c6b61
+		summarizeBy: none
+		sourceColumn: libelle
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ext_param = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("ext_param"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

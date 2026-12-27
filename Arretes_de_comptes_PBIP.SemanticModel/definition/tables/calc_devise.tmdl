@@ -1,0 +1,25 @@
+/// Table calculée (DAX), sans lien avec Amplitude : choix de la devise d'affichage des montants. FCFA par défaut (aucune sélection), euro en option ; 1 € = 655,957 FCFA (parité fixe). Aucune relation.
+table calc_devise
+	lineageTag: b339eb13-c0e9-42a6-b003-50aa506d17d1
+
+	column Devise
+		dataType: string
+		lineageTag: cf51201b-6922-417c-bde1-8ce14ca89d89
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Devise]
+		sortByColumn: Ordre
+
+	column Ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1d1c5473-cdb0-4b91-8747-8038163bd7e2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ordre]
+
+	partition calc_devise = calculated
+		mode: import
+		source = DATATABLE ( "Devise", STRING, "Ordre", INTEGER, { { "FCFA", 1 }, { "EUR", 2 } } )
+

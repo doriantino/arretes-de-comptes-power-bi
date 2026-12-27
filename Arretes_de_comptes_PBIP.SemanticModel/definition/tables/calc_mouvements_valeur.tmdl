@@ -1,0 +1,56 @@
+/// Table calculée (DAX) à partir de bkhis et calc_periodes_tickets, intermédiaire de calc_echelle (démarche du kit M2-09, M3-01, M3-05, M3-07). Une ligne par ticket d'arrêté 2026 et par date de valeur (dva) de sa période : mouvement net du jour (crédits − débits).
+table calc_mouvements_valeur
+	isHidden
+	lineageTag: 0903caf7-268d-47a6-821f-4664ecf2ab54
+
+	column ncp
+		lineageTag: 448d9993-0d32-4dd0-a585-c6fed4b67a9a
+		isNameInferred
+		sourceColumn: [ncp]
+
+	column annee
+		lineageTag: abb32368-fc68-47ff-ab1f-e5fd61fa65fe
+		isNameInferred
+		sourceColumn: [annee]
+
+	column mois
+		lineageTag: dc461fcc-b961-4bc1-bd10-f3f4bd514096
+		isNameInferred
+		sourceColumn: [mois]
+
+	column dva
+		lineageTag: 828f0a90-bb7d-4766-ba45-129bbde9a6e1
+		isNameInferred
+		sourceColumn: [dva]
+
+	column mouvement_net
+		lineageTag: 694cecee-6dca-4b0e-85e1-da186aa63ea6
+		isNameInferred
+		sourceColumn: [mouvement_net]
+
+	partition calc_mouvements_valeur = calculated
+		source = ```
+				// Mouvements nets (bkhis, crédits + / débits −) par compte et date de valeur, rattachés au ticket d'arrêté 2026 dont la période contient la date de valeur.
+				// Table intermédiaire de calc_echelle (démarche du kit M2-09, M3-01, M3-05, M3-07).
+				// ---------------------------------------------------------------- tickets recalculés et leurs mois
+				VAR PT = FILTER ( calc_periodes_tickets, NOT ( calc_periodes_tickets[typa] IN { "G", "V" } ) && calc_periodes_tickets[date_fin] >= calc_periodes_tickets[date_debut] )
+				VAR TM =
+				    ADDCOLUMNS (
+				        GENERATE ( PT,
+				            GENERATESERIES ( YEAR ( calc_periodes_tickets[date_debut] ) * 12 + MONTH ( calc_periodes_tickets[date_debut] ),
+				                             YEAR ( calc_periodes_tickets[date_fin] ) * 12 + MONTH ( calc_periodes_tickets[date_fin] ), 1 ) ),
+				        "km", calc_periodes_tickets[ncp] & "|" & [Value] )
+				// ---------------------------------------------------------------- mouvements nets par compte et date de valeur, rattachés au ticket
+				VAR MV =
+				    ADDCOLUMNS (
+				        SUMMARIZECOLUMNS ( bkhis[ncp], bkhis[dva], FILTER ( ALL ( bkhis[dva] ), bkhis[dva] >= DATE ( 2023, 12, 1 ) ),
+				            "x", SUMX ( bkhis, IF ( bkhis[sen] = "C", bkhis[mon], - bkhis[mon] ) ) ),
+				        "km", bkhis[ncp] & "|" & ( YEAR ( bkhis[dva] ) * 12 + MONTH ( bkhis[dva] ) ) )
+				VAR J =
+				    FILTER ( NATURALINNERJOIN ( TM, MV ),
+				        bkhis[dva] >= calc_periodes_tickets[date_debut] && bkhis[dva] <= calc_periodes_tickets[date_fin] )
+				RETURN
+				    SELECTCOLUMNS ( J, "ncp", calc_periodes_tickets[ncp] & "", "annee", calc_periodes_tickets[annee] + 0, "mois", calc_periodes_tickets[mois] + 0, "dva", bkhis[dva], "mouvement_net", [x] )
+				
+				```
+

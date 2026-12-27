@@ -1,0 +1,99 @@
+table Bkhiccp
+	lineageTag: a31be3ce-fa9d-4f7d-bb26-994e6f06c8fd
+
+	column age
+		dataType: string
+		lineageTag: 4632db43-71d9-4cfc-b406-43dc274db042
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column dev
+		dataType: string
+		lineageTag: 34fb498f-f6a6-43d0-b65f-5407246334c6
+		summarizeBy: none
+		sourceColumn: dev
+
+		annotation SummarizationSetBy = Automatic
+
+	column ncp
+		dataType: string
+		lineageTag: 7a1474f6-027b-4611-8090-dc8ae5bcd423
+		summarizeBy: none
+		sourceColumn: ncp
+
+		annotation SummarizationSetBy = Automatic
+
+	column suf
+		dataType: string
+		lineageTag: dd4d4a89-5c44-419c-b228-3a162bcbbe82
+		summarizeBy: none
+		sourceColumn: suf
+
+		annotation SummarizationSetBy = Automatic
+
+	column lib
+		dataType: string
+		lineageTag: 0760edf9-0cc1-4bee-a965-b111477f24d6
+		summarizeBy: none
+		sourceColumn: lib
+
+		annotation SummarizationSetBy = Automatic
+
+	column anva
+		dataType: string
+		lineageTag: aaa6d84b-269a-47c6-aeda-4bd2992e7620
+		summarizeBy: none
+		sourceColumn: anva
+
+		annotation SummarizationSetBy = Automatic
+
+	column nova
+		dataType: string
+		lineageTag: 635225d4-1cf6-43be-af06-c7231ce30095
+		summarizeBy: none
+		sourceColumn: nova
+
+		annotation SummarizationSetBy = Automatic
+
+	column uti
+		dataType: string
+		lineageTag: 8954f3ae-b204-4d9d-8ac4-bd35404b64cb
+		summarizeBy: none
+		sourceColumn: uti
+
+		annotation SummarizationSetBy = Automatic
+
+	column dmo
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b97f26c4-ab9a-4fa1-beec-4d9c09e65a50
+		summarizeBy: none
+		sourceColumn: dmo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hmo
+		dataType: string
+		lineageTag: 9c2d9432-51d2-4dc4-94ff-3f5b07162351
+		summarizeBy: none
+		sourceColumn: hmo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Bkhiccp = m
+		mode: import
+		source =
+				let
+				    Source = fn_Importer_Table("Bkhiccp"),
+				    #"Lignes filtrées" = Table.SelectRows(Source, each true)
+				in
+				    #"Lignes filtrées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
