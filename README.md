@@ -17,6 +17,11 @@ Exercice étudié : 2026 (janvier à novembre), comparé à la même période de
 
 ![Sommaire du tableau de bord : chiffres clés, six actes et pages d'entrée par métier](images/sommaire.png)
 
+## Voir le tableau de bord
+
+- **Fichier Power BI prêt à l'emploi :** téléchargez `Arretes_de_comptes_Banque_du_Littoral.pbix` (591 Mo) depuis la [Release v1.0](https://github.com/doriantino/arretes-de-comptes-power-bi/releases/tag/v1.0) et ouvrez-le dans Power BI Desktop (gratuit). Les données sont déjà chargées : vous pouvez parcourir les 21 pages, filtrer et survoler les visuels sans rien actualiser.
+- **Sans Power BI :** consultez l'export PDF `Arretes_de_comptes_PBIP.pdf`.
+
 ## Contenu du dépôt
 
 | Élément | Description |
