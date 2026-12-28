@@ -48,3 +48,5 @@ Ce projet prolonge mon intervention technique dans la formation « Analyse des d
 ## Contact
 
 dikoume383@gmail.com
+
+© 2026 Dorian DIKOUME · Tous droits réservés · voir [LICENSE](LICENSE)
